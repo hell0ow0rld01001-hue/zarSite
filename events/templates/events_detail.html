@@ -1,0 +1,40 @@
+
+{% block title %}{{ event.title }}رویدادهای گروه زر{% endblock %}
+
+{% block extra_head %}
+<h1>{{ event.title }}</h1>
+
+<p>{{ event.description }}</p>
+
+<img
+    src="data:image/png;base64,{{ img }}"
+    alt="Event QR Code"
+    width="200"
+>
+
+<hr>
+
+<h2>ثبت‌نام در رویداد</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">ثبت‌نام</button>
+</form>
+
+<hr>
+
+<h2>شرکت‌کنندگان</h2>
+
+{% for participant in participants %}
+    <p>
+        {{ participant.full_name }}
+        - {{ participant.phone_number }}
+    </p>
+{% empty %}
+    <p>هنوز کسی ثبت‌نام نکرده است.</p>
+{% endfor %}
+
+{% endblock %}

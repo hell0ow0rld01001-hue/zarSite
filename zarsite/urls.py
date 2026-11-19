@@ -27,7 +27,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('articles/', include("articles.urls")),
     path("events/", include("events.urls")),
-    path("api/chat/", chat_api, name="chat_api")
+    path("api/chat/", chat_api, name="chat_api"),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
