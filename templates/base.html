@@ -1,1 +1,36 @@
-<h1> nothing </h1>
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}گروه صنعتی و پژوهشی زر{% endblock title %}</title>
+  <meta name="description" content="{% block meta_description %}وب‌سایت رسمی گروه صنعتی و پژوهشی زر؛ پیشگام صنایع غذایی، پالایش غلات، آرد سمولینا و ماکارونی در ایران.{% endblock meta_description %}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block extra_css %}{% endblock extra_css %}
+</head>
+<body class="{% block body_class %}{% endblock body_class %}">
+  <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
+
+  {% include "partials/_navbar.html" %}
+  {% include "partials/_messages.html" %}
+
+  <main id="main-content">
+    {% block content %}{% endblock content %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+  {% include "partials/_chat_widget.html" %}
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  <script src="{% static 'js/chat.js' %}" defer></script>
+  {% block extra_js %}{% endblock extra_js %}
+</body>
+</html>

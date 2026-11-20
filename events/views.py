@@ -2,8 +2,14 @@ import base64
 import io
 import qrcode
 import qrcode.image.svg
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import ListView
+from django import forms
+from django.contrib import messages
+from django.db import IntegrityError
+from django.utils import timezone
+from zarsite.utils import normalize_phone
 from .models import Event, EventParticipant
 
 
@@ -16,33 +22,59 @@ def generate_qr_svg_base64(url: str) -> str:
     return f"data:image/svg+xml;base64,{svg_base64}"
 
 
+class EventListView(ListView):
+    model = Event
+    template_name = "event_list.html"
+    context_object_name = "events"
+
+
+class EventRegistrationForm(forms.ModelForm):
+    class Meta:
+        model = EventParticipant
+        fields = ("full_name", "phone_number")
+
+    def clean_phone_number(self):
+        return normalize_phone(self.cleaned_data["phone_number"])
+
+
 def event_detail_view(request, pk):
     event = get_object_or_404(Event, pk=pk)
+    is_closed = (not event.is_active) or (
+        event.event_date is not None and event.event_date < timezone.now()
+    )
 
     if request.method == "POST":
-        full_name = request.POST.get("full_name", "").strip()
-        phone_number = request.POST.get("phone_number", "").strip()
-
-        if full_name and phone_number:
-            EventParticipant.objects.create(
-                event=event,
-                full_name=full_name,
-                phone_number=phone_number,
-            )
-            messages.success(request, "اطلاعات شما با موفقیت در رویداد ثبت شد")
+        if is_closed:
+            messages.error(request, "مهلت ثبت‌نام در این رویداد به پایان رسیده است.")
             return redirect("event_detail", pk=event.pk)
 
-        messages.error(request, "لطفاً نام و شماره تماس را کامل وارد کنید")
+        form = EventRegistrationForm(request.POST)
+        if form.is_valid():
+            participant = form.save(commit=False)
+            participant.event = event
+            try:
+                participant.save()
+                messages.success(request, "اطلاعات شما با موفقیت در رویداد ثبت شد.")
+            except IntegrityError:
+                messages.info(request, "این شماره تماس پیش‌تر برای این رویداد ثبت شده است.")
+            return redirect("event_detail", pk=event.pk)
 
-    current_url = request.build_absolute_uri()
-    qr_data_uri = generate_qr_svg_base64(current_url)
+        messages.error(request, "لطفاً نام و شماره تماس معتبر وارد کنید.")
+    else:
+        form = EventRegistrationForm()
+
+    canonical_url = request.build_absolute_uri(event.get_absolute_url())
+    qr_data_uri = generate_qr_svg_base64(canonical_url)
 
     return render(
         request,
         "event_detail.html",
         {
             "event": event,
+            "form": form,
+            "is_closed": is_closed,
             "qr_data_uri": qr_data_uri,
-            "current_url": current_url,
+            "current_url": canonical_url,
+            "participant_count": event.participants.count(),
         },
     )
