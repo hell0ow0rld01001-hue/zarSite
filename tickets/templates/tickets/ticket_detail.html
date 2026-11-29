@@ -1,0 +1,67 @@
+{% extends "tickets/base_tickets.html" %}
+
+{% block title %}#{{ ticket.pk }} - {{ ticket.title }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline">&larr; Back to Tickets</a>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="margin: 0 0 0.5rem 0; font-size: 1.4rem;">#{{ ticket.pk }} {{ ticket.title }}</h1>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                <span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+                {% if ticket.category %}
+                    <span class="badge" style="background: #f1f5f9;">{{ ticket.category }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'tickets:ticket_update' ticket.pk %}" class="btn btn-outline">Edit Ticket</a>
+            <a href="{% url 'tickets:ticket_delete' ticket.pk %}" class="btn btn-danger">Delete Ticket</a>
+        </div>
+    </div>
+
+    <div class="meta" style="margin-top: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+        Submitted by <strong>{{ ticket.submitter_display }}</strong>
+        {% if ticket.contact_email %}({{ ticket.contact_email }}){% endif %}
+        &bull; Created: {{ ticket.created_at|date:"Y-m-d H:i" }}
+        &bull; Last updated: {{ ticket.updated_at|date:"Y-m-d H:i" }}
+    </div>
+
+    <div style="margin-top: 1rem; white-space: pre-wrap;">{{ ticket.description }}</div>
+</div>
+
+<h2 style="font-size: 1.15rem; margin: 1.5rem 0 0.75rem 0;">Conversation ({{ replies|length }})</h2>
+
+{% for reply in replies %}
+    <div class="card" style="border-left: 4px solid var(--primary);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div class="meta">
+                <strong>{{ reply.author_display }}</strong> &bull; {{ reply.created_at|date:"Y-m-d H:i" }}
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+                <a href="{% url 'tickets:reply_update' reply.pk %}" class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Edit</a>
+                <a href="{% url 'tickets:reply_delete' reply.pk %}" class="btn btn-danger" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Delete</a>
+            </div>
+        </div>
+        <div style="white-space: pre-wrap;">{{ reply.body }}</div>
+    </div>
+{% empty %}
+    <div class="card">
+        <p class="meta" style="margin: 0;">No replies yet. Be the first to respond below.</p>
+    </div>
+{% endfor %}
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 1.05rem;">Post a Reply</h3>
+    <form method="post" action="{% url 'tickets:reply_create' ticket.pk %}">
+        {% csrf_token %}
+        {{ reply_form.as_p }}
+        <button type="submit" class="btn btn-primary">Send Reply</button>
+    </form>
+</div>
+{% endblock %}

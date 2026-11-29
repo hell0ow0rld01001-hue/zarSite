@@ -1,0 +1,17 @@
+{% extends "tickets/base_tickets.html" %}
+
+{% block title %}Edit Reply{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+    <h1 style="margin-top: 0; font-size: 1.35rem;">Edit Reply on Ticket #{{ reply.ticket.pk }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn btn-primary">Save Reply</button>
+            <a href="{{ reply.ticket.get_absolute_url }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

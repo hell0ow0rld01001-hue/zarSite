@@ -1,0 +1,18 @@
+{% extends "tickets/base_tickets.html" %}
+
+{% block title %}Delete Ticket #{{ ticket.pk }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-top: 0; font-size: 1.35rem;">Delete Ticket</h1>
+    <p>Are you sure you want to delete ticket <strong>#{{ ticket.pk }} — {{ ticket.title }}</strong>?</p>
+    <p class="meta">This action will permanently delete the ticket and all {{ ticket.replies.count }} associated replies.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn btn-danger">Yes, Delete Ticket</button>
+            <a href="{{ ticket.get_absolute_url }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

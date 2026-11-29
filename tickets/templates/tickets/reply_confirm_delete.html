@@ -1,0 +1,20 @@
+{% extends "tickets/base_tickets.html" %}
+
+{% block title %}Delete Reply{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-top: 0; font-size: 1.35rem;">Delete Reply</h1>
+    <p>Are you sure you want to delete this reply from ticket <strong>#{{ reply.ticket.pk }}</strong>?</p>
+    <blockquote style="border-left: 3px solid var(--border); padding-left: 0.75rem; color: var(--muted);">
+        {{ reply.body|truncatechars:200 }}
+    </blockquote>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn btn-danger">Yes, Delete Reply</button>
+            <a href="{{ reply.ticket.get_absolute_url }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
