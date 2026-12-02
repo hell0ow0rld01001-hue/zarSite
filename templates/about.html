@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}درباره گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">درباره گروه زر</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">پیشینه، چشم‌انداز و توان صنعتی</span>
+      <h1>گروه صنعتی و پژوهشی زر</h1>
+      <p class="page-banner__subtitle">
+        بیش از سه دهه نوآوری در زنجیره ارزش غلات؛ از آسیابانی مدرن و پالایشگاه دانش‌بنیان تا تولید غذای سالم و صادرات به بازارهای بین‌المللی.
+      </p>
+    </div>
+    <a href="{% url 'brand_list' %}" class="btn btn--navy btn--sm">شرکت‌های زیرمجموعه</a>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="about-story">
+      <div class="about-story__prose">
+        <h2>از آرد سمولینا تا هلدینگ یکپارچه صنایع غذایی</h2>
+        <p>
+          گروه صنعتی و پژوهشی زر فعالیت خود را با هدف ارتقای استاندارد کیفیت در صنعت آرد و ماکارونی ایران آغاز کرد و امروز به‌عنوان یکی از بزرگ‌ترین مجموعه‌های خصوصی صنایع غذایی و پالایش غلات در منطقه شناخته می‌شود.
+        </p>
+        <p>
+          اتکا به تحقیق و توسعه (R&amp;D)، بهره‌گیری از خطوط تولید تمام‌اتوماتیک و ایجاد زنجیره یکپارچه تأمین — از خرید و فرآوری غلات تا توزیع هوشمند سراسری — باعث شده است محصولات گروه زر نه‌تنها جایگاه نخست بازار داخلی، بلکه سهم پایداری در بازارهای صادراتی کسب کنند.
+        </p>
+      </div>
+
+      <div class="about-story__media">
+        <img src="{% static 'img/placeholders/about-hq.svg' %}" alt="مجتمع صنعتی و پژوهشی گروه زر">
+      </div>
+    </div>
+
+    <div class="about-stats">
+      <div class="stat-tile">
+        <span class="stat-tile__value tabular-nums">+۳۰ سال</span>
+        <span class="stat-tile__label">سابقه صنعتی و تولیدی در زنجیره غلات</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-tile__value tabular-nums">{{ subsidiaries|length }} شرکت</span>
+        <span class="stat-tile__label">شرکت‌های تخصصی در تولید، پالایش و پخش</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-tile__value">صادرکننده نمونه</span>
+        <span class="stat-tile__label">پیشتاز صادرات ماکارونی و مشتقات غلات</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-tile__value">مرکز رشد زر</span>
+        <span class="stat-tile__label">پژوهش در تغذیه سالم و محصولات فراسودمند</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container">
+    <div style="margin-bottom: var(--space-6);">
+      <span class="page-banner__eyebrow">ارزش‌های محوری</span>
+      <h2>سه رکن توسعه پایدار در گروه زر</h2>
+    </div>
+
+    <div class="grid grid--3">
+      <div class="pillar-card">
+        <span class="pillar-card__num tabular-nums">۰۱</span>
+        <h3>سلامت و امنیت غذایی</h3>
+        <p class="text-muted">
+          تولید با آرد سمولینای خالص، روغن جوانه ذرت و فرمولاسیون محصولات رژیمی و بدون گلوتن با نظارت آزمایشگاه‌های مرجع.
+        </p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-card__num tabular-nums">۰۲</span>
+        <h3>دانش‌بنیانی و خودکفایی صنعتی</h3>
+        <p class="text-muted">
+          راه‌اندازی پالایشگاه مدرن غلات برای تأمین مواد اولیه تخصصی صنایع غذایی و دارویی کشور و کاهش وابستگی وارداتی.
+        </p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-card__num tabular-nums">۰۳</span>
+        <h3>مسئولیت اجتماعی و محیط زیست</h3>
+        <p class="text-muted">
+          حمایت از تغذیه کودکان خاص در قالب پویش پروانه زر و سرمایه‌گذاری در بهینه‌سازی مصرف آب و انرژی در مجتمع‌های تولیدی.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if subsidiaries %}
+<section class="section">
+  <div class="container">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5);">
+      <div>
+        <span class="page-banner__eyebrow">ساختار گروه</span>
+        <h2>شرکت‌های زیرمجموعه</h2>
+      </div>
+      <a href="{% url 'brand_list' %}" class="btn btn--outline btn--sm">مشاهده جزئیات شرکت‌ها</a>
+    </div>
+
+    <div class="about-brand-strip">
+      {% for sub in subsidiaries %}
+        <a href="{{ sub.get_absolute_url }}" class="about-brand-tile">
+          <div class="about-brand-tile__logo">
+            {% if sub.logo %}
+              <img src="{{ sub.logo.url }}" alt="{{ sub.name }}" loading="lazy">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:sub.placeholder_key|add:'.svg' %}" alt="{{ sub.name }}" loading="lazy">
+            {% endif %}
+          </div>
+          <div>
+            <span class="about-brand-tile__title">{{ sub.name }}</span>
+            <span class="about-brand-tile__sector">{{ sub.get_sector_display }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--compact">
+  <div class="container">
+    <div class="about-hq-banner">
+      <div>
+        <h2>همکاری تجاری، صادرات یا ارتباط با پشتیبانی</h2>
+        <p>
+          دفتر مرکزی: تهران، بلوار ناهید شرقی، ساختمان مرکزی گروه صنعتی زر. برای ارسال پیام به واحدهای فروش، صادرات یا روابط عمومی از سامانه تیکت استفاده کنید.
+        </p>
+      </div>
+      <a href="{% url 'ticket_create' %}" class="btn btn--primary">ثبت تیکت و تماس با ما</a>
+    </div>
+  </div>
+</section>
+{% endblock content %}

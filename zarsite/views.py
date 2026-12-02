@@ -1,16 +1,14 @@
 import json
+import logging
+from django.core.cache import cache
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from articles.models import Articles
 from catalog.models import Product, Subsidiary
 from events.models import Event
-from .gemini_service import GeminiChatError, ask_zar_bot
-import logging
-from django.utils import timezone
-from django.core.cache import cache
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
 from .gemini_service import GeminiChatError, ask_zar_bot
 
 logger = logging.getLogger(__name__)
@@ -32,6 +30,12 @@ def _is_rate_limited(request, scope: str, limit: int, window_seconds: int = 60) 
 
 def index_view(request):
     subsidiaries = Subsidiary.objects.filter(is_featured=True)[:8]
+    upcoming_events = (
+        Event.objects
+        .filter(is_active=True)
+        .filter(Q(event_date__isnull=True) | Q(event_date__gte=timezone.now()))
+        .order_by("event_date", "-created_at")[:3]
+    )
     hero_products = {
         p.hero_slot: p
         for p in Product.objects.select_related("subsidiary").exclude(hero_slot="")

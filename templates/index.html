@@ -1,1 +1,390 @@
-<h1> nothing </h1>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}گروه صنعتی و پژوهشی زر | صنایع غذایی و پالایش غلات{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+{# ==================== 1. INTERACTIVE KITCHEN HERO ==================== #}
+<section class="hero-stage" aria-label="ویترین تعاملی محصولات گروه صنعتی زر">
+  <div class="hero-stage__canvas">
+    {# Easy swap: replace assets/img/placeholders/hero-kitchen.svg with your final kitchen artwork #}
+    <img
+      src="{% static 'img/placeholders/hero-kitchen.svg' %}"
+      alt="آشپزخانه و محصولات غذایی گروه صنعتی زر"
+      class="hero-stage__backdrop"
+    >
+
+    {# Upper-right Open Cabinet Products: Oil & Pasta #}
+    <div class="hero-cabinet">
+      {% with oil=hero_products.cabinet_oil %}
+        {% if oil %}
+          <a href="{{ oil.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ oil.name }}">
+            {% if oil.image %}
+              <img src="{{ oil.image.url }}" alt="{{ oil.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:oil.placeholder_key|add:'.svg' %}" alt="{{ oil.name }}">
+            {% endif %}
+            <span class="hero-hotspot-tag">{{ oil.subsidiary.name }}</span>
+          </a>
+        {% endif %}
+      {% endwith %}
+
+      {% with pasta=hero_products.cabinet_pasta %}
+        {% if pasta %}
+          <a href="{{ pasta.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ pasta.name }}">
+            {% if pasta.image %}
+              <img src="{{ pasta.image.url }}" alt="{{ pasta.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:pasta.placeholder_key|add:'.svg' %}" alt="{{ pasta.name }}">
+            {% endif %}
+            <span class="hero-hotspot-tag">{{ pasta.subsidiary.name }}</span>
+          </a>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {# Bottom-left Interactive Grain & Flour Sacks overlapping the Crimson Band #}
+    <div class="hero-sacks" aria-label="محصولات پایه غلات و آرد زر">
+      {% with flour=hero_products.sack_flour %}
+        {% if flour %}
+          <a href="{{ flour.get_absolute_url }}" class="hero-sack" aria-label="{{ flour.name }}">
+            <span class="hero-sack__badge">
+              <strong>{{ flour.name }}</strong>
+              <span>{{ flour.subsidiary.name }}</span>
+            </span>
+            {% if flour.image %}
+              <img src="{{ flour.image.url }}" alt="{{ flour.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:flour.placeholder_key|add:'.svg' %}" alt="{{ flour.name }}">
+            {% endif %}
+          </a>
+        {% endif %}
+      {% endwith %}
+
+      {% with grains=hero_products.sack_grains %}
+        {% if grains %}
+          <a href="{{ grains.get_absolute_url }}" class="hero-sack" aria-label="{{ grains.name }}">
+            <span class="hero-sack__badge">
+              <strong>{{ grains.name }}</strong>
+              <span>{{ grains.subsidiary.name }}</span>
+            </span>
+            {% if grains.image %}
+              <img src="{{ grains.image.url }}" alt="{{ grains.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:grains.placeholder_key|add:'.svg' %}" alt="{{ grains.name }}">
+            {% endif %}
+          </a>
+        {% endif %}
+      {% endwith %}
+
+      {% with wheat=hero_products.sack_wheat %}
+        {% if wheat %}
+          <a href="{{ wheat.get_absolute_url }}" class="hero-sack" aria-label="{{ wheat.name }}">
+            <span class="hero-sack__badge">
+              <strong>{{ wheat.name }}</strong>
+              <span>{{ wheat.subsidiary.name }}</span>
+            </span>
+            {% if wheat.image %}
+              <img src="{{ wheat.image.url }}" alt="{{ wheat.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:wheat.placeholder_key|add:'.svg' %}" alt="{{ wheat.name }}">
+            {% endif %}
+          </a>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {# Floating Navy Icon Rail + Live Popover Preview Card #}
+    <div class="hero-rail">
+      <ul class="hero-rail__list" aria-label="دسترسی سریع بخش‌های سایت">
+        <li>
+          <button
+            type="button"
+            class="hero-rail__btn is-active"
+            data-hero-rail-btn
+            data-eyebrow="کاتالوگ گروه زر"
+            data-title="محصولات غذایی و صنعتی"
+            data-text="از پاستا و آرد سمولینا تا روغن جوانه ذرت، شیرینی زرکام و فرآورده‌های پالایش غلات."
+            data-href="{% url 'product_list' %}"
+            data-cta="مشاهده همه محصولات ←"
+            aria-pressed="true"
+          >
+            <svg class="hero-rail__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 7h14l-1.5 12h-11L5 7zm4 0V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hero-rail__label">محصولات زر</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="hero-rail__btn"
+            data-hero-rail-btn
+            data-eyebrow="ساختار هلدینگ"
+            data-title="شرکت‌های زیرمجموعه"
+            data-text="آشنایی با شرکت‌های تولیدی، پالایشگاه غلات و شبکه پخش سراسری گروه صنعتی زر."
+            data-href="{% url 'brand_list' %}"
+            data-cta="معرفی شرکت‌ها ←"
+            aria-pressed="false"
+          >
+            <svg class="hero-rail__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 20h16M6 20V7l6-3 6 3v13M10 11h4M10 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hero-rail__label">شرکت‌های گروه</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="hero-rail__btn"
+            data-hero-rail-btn
+            data-eyebrow="مجله و تازه‌ها"
+            data-title="اخبار، پژوهش و تغذیه"
+            data-text="آخرین اخبار نمایشگاه‌ها، مقالات تخصصی صنعت غذا و نکات آشپزی با محصولات سالم زر."
+            data-href="{% url 'article_list' %}"
+            data-cta="مطالعه اخبار و مقالات ←"
+            aria-pressed="false"
+          >
+            <svg class="hero-rail__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2zm3 5h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="hero-rail__label">اخبار و مقالات</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="hero-rail__btn"
+            data-hero-rail-btn
+            data-eyebrow="ارتباط مستقیم"
+            data-title="پشتیبانی، فروش و صادرات"
+            data-text="ثبت تیکت آنلاین برای واحدهای پشتیبانی، فروش، صادرات و پیگیری لحظه‌ای با کد اختصاصی."
+            data-href="{% url 'ticket_create' %}"
+            data-cta="ثبت تیکت پشتیبانی ←"
+            aria-pressed="false"
+          >
+            <svg class="hero-rail__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12a8 8 0 0116 0v5a2 2 0 01-2 2h-2v-6h4M4 12v5a2 2 0 002 2h2v-6H4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hero-rail__label">پشتیبانی و تیکت</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="hero-popover" aria-live="polite">
+        <span class="hero-popover__eyebrow" data-popover-eyebrow>کاتالوگ گروه زر</span>
+        <h1 class="hero-popover__title" data-popover-title>محصولات غذایی و صنعتی</h1>
+        <p class="hero-popover__text" data-popover-text>
+          از پاستا و آرد سمولینا تا روغن جوانه ذرت، شیرینی زرکام و فرآورده‌های پالایش غلات.
+        </p>
+        <a href="{% url 'product_list' %}" class="hero-popover__link" data-popover-link>مشاهده همه محصولات ←</a>
+      </div>
+    </div>
+  </div>
+
+  {# Signature Crimson Structural Divider Band #}
+  <div class="hero-crimson-band">
+    <div class="container hero-crimson-band__inner">
+      <p class="hero-crimson-band__tagline">
+        گروه صنعتی و پژوهشی زر — از پالایش دانش‌بنیان غلات تا سفره سالم خانواده‌های ایرانی
+      </p>
+      <a href="{% url 'about' %}" class="hero-crimson-band__cta">درباره گروه زر</a>
+    </div>
+  </div>
+</section>
+
+{# ==================== 2. CIRCULAR SPOTLIGHT CAROUSEL ==================== #}
+<section class="spotlight-section" aria-labelledby="spotlight-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">گزیده محصولات</span>
+        <h2 id="spotlight-heading" class="section-header__title">سبد غذایی و صنعتی گروه زر</h2>
+      </div>
+      <a href="{% url 'product_list' %}" class="btn btn--outline btn--sm">مشاهده کامل کاتالوگ</a>
+    </div>
+
+    {% if featured_products %}
+      <div class="carousel-shell" data-carousel>
+        <button type="button" class="carousel-nav-btn" data-carousel-prev aria-label="محصولات قبلی">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="carousel-track" data-carousel-track>
+          {% for product in featured_products %}
+            <a href="{{ product.get_absolute_url }}" class="circle-card">
+              <div class="circle-card__media">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                  <img src="{% static 'img/placeholders/'|add:product.placeholder_key|add:'.svg' %}" alt="{{ product.name }}" loading="lazy">
+                {% endif %}
+              </div>
+              <span class="circle-card__title">{{ product.name }}</span>
+              <span class="circle-card__caption">{{ product.short_description }}</span>
+            </a>
+          {% endfor %}
+        </div>
+
+        <button type="button" class="carousel-nav-btn" data-carousel-next aria-label="محصولات بعدی">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>محصولی ثبت نشده است</h3>
+        <p>برای پر کردن ویترین محصولات، دستور <code>seed_zar_data</code> را اجرا کنید یا از پنل ادمین محصول اضافه کنید.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ==================== 3. DIAGONAL EXPANDING SUBSIDIARIES ==================== #}
+<section class="section" aria-labelledby="brands-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">هلدینگ و زنجیره ارزش</span>
+        <h2 id="brands-heading" class="section-header__title">شرکت‌های زیرمجموعه گروه زر</h2>
+      </div>
+      <a href="{% url 'brand_list' %}" class="btn btn--outline btn--sm">فهرست کامل شرکت‌ها</a>
+    </div>
+
+    {% if subsidiaries %}
+      <div class="slant-showcase">
+        <div class="slant-accordion">
+          {% for sub in subsidiaries|slice:":6" %}
+            <a href="{{ sub.get_absolute_url }}" class="slant-panel" data-slant-panel>
+              <div class="slant-panel__inner">
+                <div>
+                  <div class="slant-panel__badge">
+                    {% if sub.logo %}
+                      <img src="{{ sub.logo.url }}" alt="{{ sub.name }}" loading="lazy">
+                    {% else %}
+                      <img src="{% static 'img/placeholders/'|add:sub.placeholder_key|add:'.svg' %}" alt="{{ sub.name }}" loading="lazy">
+                    {% endif %}
+                  </div>
+                  <h3 class="slant-panel__name">{{ sub.name }}</h3>
+                  <span class="slant-panel__sector">{{ sub.get_sector_display }}</span>
+                </div>
+
+                <div class="slant-panel__card">
+                  <p class="slant-panel__summary">{{ sub.short_summary }}</p>
+                  <span class="slant-panel__cta">معرفی شرکت و محصولات ←</span>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ==================== 4. LATEST ARTICLES (WAVY SPLIT CARDS) ==================== #}
+<section class="section section--white" aria-labelledby="news-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">روابط عمومی و مجله زر</span>
+        <h2 id="news-heading" class="section-header__title">تازه‌ترین اخبار و مقالات</h2>
+      </div>
+      <a href="{% url 'article_list' %}" class="btn btn--outline btn--sm">آرشیو اخبار و مقالات</a>
+    </div>
+
+    {% if latest_articles %}
+      <div class="wavy-list">
+        {% for article in latest_articles|slice:":3" %}
+          <article class="wavy-card">
+            <div class="wavy-card__media">
+              {% if article.cover_image %}
+                <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/placeholders/article-default.svg' %}" alt="{{ article.title }}" loading="lazy">
+              {% endif %}
+              <svg class="wavy-card__wave" viewBox="0 0 30 220" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 C18 35, 6 70, 20 110 C32 150, 10 185, 0 220 L0 220 L0 0 Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="wavy-card__body">
+              <div class="wavy-card__meta">
+                <span class="badge badge--crimson">{{ article.get_category_display }}</span>
+                <span>{{ article.author }}</span>
+                <span>&middot;</span>
+                <time datetime="{{ article.date|date:'c' }}" data-jalali>{{ article.date|date:"Y/m/d" }}</time>
+              </div>
+              <h3 class="wavy-card__title">
+                <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+              </h3>
+              <p class="wavy-card__excerpt">
+                {% if article.summary %}
+                  {{ article.summary }}
+                {% else %}
+                  {{ article.body|truncatechars:180 }}
+                {% endif %}
+              </p>
+              <div class="wavy-card__footer">
+                <a href="{{ article.get_absolute_url }}">ادامه مطلب ←</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>هنوز خبری منتشر نشده است</h3>
+        <p>اخبار و مقالات جدید پس از انتشار در این بخش نمایش داده می‌شوند.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ==================== 5. UPCOMING EVENTS STRIP ==================== #}
+{% if upcoming_events %}
+<section class="section" aria-labelledby="events-heading">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">تقویم رویدادها</span>
+        <h2 id="events-heading" class="section-header__title">همایش‌ها و رویدادهای پیش‌رو</h2>
+      </div>
+      <a href="{% url 'event_list' %}" class="btn btn--outline btn--sm">همه رویدادها</a>
+    </div>
+
+    <div class="events-strip">
+      {% for event in upcoming_events %}
+        <article class="event-mini">
+          <div>
+            <span class="badge badge--success">ثبت‌نام فعال</span>
+            <h3 class="event-mini__title">
+              <a href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+            </h3>
+            <p class="event-mini__meta">
+              {% if event.event_date %}
+                <time datetime="{{ event.event_date|date:'c' }}" data-jalali data-jalali-time="true">{{ event.event_date|date:"Y/m/d H:i" }}</time>
+              {% endif %}
+              {% if event.location %}
+                <br>{{ event.location }}
+              {% endif %}
+            </p>
+          </div>
+          <a href="{{ event.get_absolute_url }}" class="btn btn--navy btn--sm">جزئیات و ثبت‌نام</a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}" defer></script>
+{% endblock extra_js %}

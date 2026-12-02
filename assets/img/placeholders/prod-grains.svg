@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="غلات پالایش‌شده زر">
+  <path d="M44 60 C68 28, 132 28, 156 60 Z" fill="#cfa776" />
+  <path d="M32 64 Q100 86 168 64 L182 206 Q100 228 18 206 Z" fill="#d4b58f" stroke="#9e7f5a" stroke-width="4" />
+  <path d="M38 74 Q100 94 162 74" fill="none" stroke="#8c6d49" stroke-width="5" />
+  <text x="100" y="140" text-anchor="middle" fill="#1a2c44" font-family="Tahoma, sans-serif" font-size="22" font-weight="700">غلات</text>
+  <text x="100" y="170" text-anchor="middle" fill="#5e4326" font-family="Tahoma, sans-serif" font-size="14" font-weight="700">زرفروکتوز</text>
+</svg>

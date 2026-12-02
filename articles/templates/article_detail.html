@@ -1,33 +1,177 @@
-<!-- templates/article_detail.html -->
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ object.title }} | اخبار و مقالات گروه زر{% endblock title %}
+{% block meta_description %}{{ object.summary|default:object.body|truncatechars:160 }}{% endblock meta_description %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/articles.css' %}">
+{% endblock extra_css %}
 
 {% block content %}
-<div class="article-entry">
-    <h2>{{ object.title }}</h2>
-    <p>by {{ object.author }} | {{ object.date }}</p>
-    <p>{{ object.body }}</p>
-</div>
-<hr>
-<h4>Comments</h4>
-{% for comment in object.comment_set.all %}
-<p>{{ comment.author }} &middot; {{ comment }}</p>
-{% endfor %}
-<hr>
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li><a href="{% url 'article_list' %}">اخبار و مقالات</a></li>
+          <li aria-current="page">{{ object.get_category_display }}</li>
+        </ol>
+      </nav>
+      <div class="article-meta-row" style="margin-bottom: var(--space-3);">
+        <span class="badge badge--crimson">{{ object.get_category_display }}</span>
+        <span>نویسنده: {{ object.author }}</span>
+        <span>&middot;</span>
+        <time datetime="{{ object.date|date:'c' }}" data-jalali data-jalali-time="true">{{ object.date|date:"Y/m/d H:i" }}</time>
+      </div>
+      <h1>{{ object.title }}</h1>
+    </div>
 
-<h4>Add a comment</h4>
-<form action="" method="post">
-    {% csrf_token %}
-     {{ form.as_p }}
+    {% if user.is_staff %}
+      <div class="article-staff-actions">
+        <a href="{% url 'article_edit' object.pk %}" class="btn btn--outline btn--sm">ویرایش مطلب</a>
+        <a href="{% url 'article_delete' object.pk %}" class="btn btn--danger btn--sm">حذف مطلب</a>
+      </div>
+    {% endif %}
+  </div>
+</header>
 
-    <button class="btn btn-success ms-2" type="submit">Save</button>
-</form>
+<section class="section">
+  <div class="container">
+    <div class="article-layout">
+      <div>
+        <article class="article-sheet">
+          <div class="article-sheet__cover">
+            {% if object.cover_image %}
+              <img src="{{ object.cover_image.url }}" alt="{{ object.title }}">
+            {% else %}
+              <img src="{% static 'img/placeholders/article-default.svg' %}" alt="{{ object.title }}">
+            {% endif %}
+          </div>
 
-<div>
+          <div class="article-sheet__content">
+            {% if object.summary %}
+              <p class="article-sheet__summary">{{ object.summary }}</p>
+            {% endif %}
 
-    <p><a href="{% url 'article_edit' object.pk %}">Edit</a>
-        <a href="{% url 'article_delete' object.pk %}">Delete</a>
-    </p>
+            <div class="article-prose">
+              {{ object.body|linebreaks }}
+            </div>
 
-    <p>Back to <a href="{% url 'article_list' %}">All Articles</a>.</p>
-</div>
+            <footer class="article-sheet__footer">
+              <a href="{% url 'article_list' %}" class="btn btn--ghost btn--sm">← بازگشت به آرشیو اخبار</a>
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                data-copy-text="{{ request.build_absolute_uri }}"
+              >
+                کپی لینک مطلب
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        {# ---- Comments Block ---- #}
+        <section id="comments" class="comments-section" aria-labelledby="comments-heading">
+          <div class="comments-section__head">
+            <h2 id="comments-heading">دیدگاه‌های کاربران</h2>
+            <span class="badge tabular-nums">{{ object.comment_set.count }} دیدگاه</span>
+          </div>
+
+          {% if object.comment_set.all %}
+            <ul class="comment-list">
+              {% for comment in object.comment_set.all %}
+                <li class="comment-item">
+                  <div class="comment-item__head">
+                    <span class="comment-item__author">{{ comment.author }}</span>
+                    {% if comment.created_at %}
+                      <time class="comment-item__date" datetime="{{ comment.created_at|date:'c' }}" data-jalali data-jalali-time="true">
+                        {{ comment.created_at|date:"Y/m/d H:i" }}
+                      </time>
+                    {% endif %}
+                  </div>
+                  <p class="comment-item__body">{{ comment.comment }}</p>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted" style="margin-bottom: var(--space-5);">
+              هنوز دیدگاهی برای این مطلب ثبت نشده است. نخستین نفر باشید که نظر خود را ثبت می‌کند.
+            </p>
+          {% endif %}
+
+          <div class="comment-form-wrap">
+            <h3>ثبت دیدگاه جدید</h3>
+
+            {% if form.non_field_errors %}
+              <div class="form-non-field-errors" role="alert">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <form action="{% url 'article_detail' object.pk %}#comments" method="post" class="form-stack" novalidate>
+              {% csrf_token %}
+
+              <div class="form-group">
+                <label for="{{ form.author.id_for_label }}" class="form-label">
+                  {{ form.author.label }}<span class="form-required">*</span>
+                </label>
+                {{ form.author }}
+                {% if form.author.errors %}
+                  <ul class="form-errors">
+                    {% for error in form.author.errors %}<li>{{ error }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+
+              <div class="form-group">
+                <label for="{{ form.comment.id_for_label }}" class="form-label">
+                  {{ form.comment.label }}<span class="form-required">*</span>
+                </label>
+                {{ form.comment }}
+                <span class="form-help">حداکثر ۲۸۰ کاراکتر</span>
+                {% if form.comment.errors %}
+                  <ul class="form-errors">
+                    {% for error in form.comment.errors %}<li>{{ error }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+
+              <div>
+                <button type="submit" class="btn btn--navy">ارسال دیدگاه</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      {# ---- Sidebar: Related Articles & Support CTA ---- #}
+      <aside class="article-sidebar" aria-label="مطالب مرتبط">
+        {% if related_articles %}
+          <div class="sidebar-box">
+            <h2 class="sidebar-box__title">سایر اخبار و مقالات</h2>
+            <ul class="related-list">
+              {% for rel in related_articles %}
+                <li class="related-item">
+                  <span class="badge badge--muted">{{ rel.get_category_display }}</span>
+                  <a href="{{ rel.get_absolute_url }}" class="related-item__title">{{ rel.title }}</a>
+                  <time class="related-item__date" datetime="{{ rel.date|date:'c' }}" data-jalali>{{ rel.date|date:"Y/m/d" }}</time>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="sidebar-box">
+          <h2 class="sidebar-box__title">ارتباط با روابط عمومی</h2>
+          <p class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-4);">
+            برای پرسش‌های رسانه‌ای، همکاری‌های پژوهشی یا ارتباط با گروه صنعتی زر پیام خود را ثبت کنید.
+          </p>
+          <a href="{% url 'ticket_create' %}" class="btn btn--primary btn--sm btn--block">ثبت تیکت و پیام</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
 {% endblock content %}

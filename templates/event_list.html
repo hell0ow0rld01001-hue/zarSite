@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}رویدادها و همایش‌ها | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">رویدادها</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">تقویم همایش‌ها و نمایشگاه‌ها</span>
+      <h1>رویدادهای گروه صنعتی زر</h1>
+      <p class="page-banner__subtitle">
+        اطلاع از نمایشگاه‌های تخصصی، نشست‌های علمی مرکز رشد زر و ثبت‌نام آنلاین برای شرکت در رویدادها.
+      </p>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    {% if events %}
+      <div class="grid grid--3">
+        {% for event in events %}
+          <article class="event-card">
+            <a href="{{ event.get_absolute_url }}" class="event-card__media" aria-label="{{ event.title }}">
+              {% if event.cover_image %}
+                <img src="{{ event.cover_image.url }}" alt="{{ event.title }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/placeholders/event-default.svg' %}" alt="{{ event.title }}" loading="lazy">
+              {% endif %}
+              <span class="badge {% if event.is_active %}badge--success{% else %}badge--muted{% endif %} event-card__status">
+                {% if event.is_active %}ثبت‌نام فعال{% else %}بسته‌شده{% endif %}
+              </span>
+            </a>
+
+            <div class="event-card__body">
+              <h2 class="event-card__title">
+                <a href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+              </h2>
+
+              <ul class="event-meta-list">
+                {% if event.event_date %}
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <time datetime="{{ event.event_date|date:'c' }}" data-jalali data-jalali-time="true">
+                      {{ event.event_date|date:"Y/m/d H:i" }}
+                    </time>
+                  </li>
+                {% endif %}
+                {% if event.location %}
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="currentColor" stroke-width="1.8"/>
+                      <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                    <span>{{ event.location }}</span>
+                  </li>
+                {% endif %}
+              </ul>
+
+              {% if event.description %}
+                <p class="event-card__desc">{{ event.description|truncatechars:140 }}</p>
+              {% endif %}
+
+              <div class="event-card__footer">
+                <a href="{{ event.get_absolute_url }}" class="btn btn--navy btn--sm">جزئیات و ثبت‌نام</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>در حال حاضر رویدادی ثبت نشده است</h3>
+        <p>به محض برنامه‌ریزی نمایشگاه یا همایش جدید، اطلاعات و فرم ثبت‌نام در این بخش منتشر خواهد شد.</p>
+        <a href="{% url 'index' %}" class="btn btn--navy btn--sm">بازگشت به صفحه اصلی</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock content %}

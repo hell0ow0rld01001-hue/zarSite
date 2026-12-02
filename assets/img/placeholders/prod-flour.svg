@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="آرد سفید زر">
+  <path d="M46 58 C65 24, 135 24, 154 58 Z" fill="#faf8f3" />
+  <path d="M34 62 Q100 84 166 62 L180 204 Q100 226 20 204 Z" fill="#e6dccd" stroke="#b9a78e" stroke-width="4" />
+  <path d="M40 72 Q100 92 160 72" fill="none" stroke="#c9a47b" stroke-width="5" />
+  <text x="100" y="138" text-anchor="middle" fill="#1a2c44" font-family="Tahoma, sans-serif" font-size="22" font-weight="700">آرد سفید</text>
+  <text x="100" y="168" text-anchor="middle" fill="#d61f26" font-family="Tahoma, sans-serif" font-size="14" font-weight="700">آرد زر</text>
+</svg>

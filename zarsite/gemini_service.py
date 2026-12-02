@@ -45,8 +45,15 @@ def load_zar_knowledge() -> str:
         return "اطلاعاتی یافت نشد"
 
     texts = []
-    for file_path in sorted(KNOWLEDGE_DIR.glob("*.txt")):
+
+    files = sorted(
+        list(KNOWLEDGE_DIR.glob("*.txt"))
+        + list(KNOWLEDGE_DIR.glob("*.md"))
+    )
+
+    for file_path in files:
         content = file_path.read_text(encoding="utf-8").strip()
+
         if content:
             texts.append(f"--- منبع: {file_path.name} ---\n{content}")
 

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}شرکت‌های زیرمجموعه | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">شرکت‌های زیرمجموعه</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">ساختار هلدینگ و زنجیره ارزش</span>
+      <h1>شرکت‌ها و برندهای گروه صنعتی زر</h1>
+      <p class="page-banner__subtitle">
+        گروه صنعتی و پژوهشی زر با مجموعه‌ای یکپارچه از پالایش غلات و تولید آرد تا صنایع غذایی و پخش سراسری، کیفیت را از مزرعه تا سفره تضمین می‌کند.
+      </p>
+    </div>
+    <a href="{% url 'product_list' %}" class="btn btn--navy btn--sm">مشاهده کاتالوگ محصولات</a>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-pills" role="navigation" aria-label="فیلتر بر اساس حوزه فعالیت">
+        <a href="{% url 'brand_list' %}" class="filter-pill{% if not active_sector %} is-active{% endif %}">
+          همه حوزه‌ها
+        </a>
+        {% for key, label in sectors %}
+          <a
+            href="{% url 'brand_list' %}?sector={{ key }}"
+            class="filter-pill{% if active_sector == key %} is-active{% endif %}"
+          >
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+      <span class="text-subtle tabular-nums">{{ subsidiaries|length }} شرکت</span>
+    </div>
+
+    {% if subsidiaries %}
+      <div class="grid grid--3">
+        {% for sub in subsidiaries %}
+          <article class="brand-card">
+            <div>
+              <div class="brand-card__head">
+                <a href="{{ sub.get_absolute_url }}" class="brand-card__emblem" aria-label="{{ sub.name }}">
+                  {% if sub.logo %}
+                    <img src="{{ sub.logo.url }}" alt="{{ sub.name }}" loading="lazy">
+                  {% else %}
+                    <img src="{% static 'img/placeholders/'|add:sub.placeholder_key|add:'.svg' %}" alt="{{ sub.name }}" loading="lazy">
+                  {% endif %}
+                </a>
+                <div>
+                  <h2 class="brand-card__title">
+                    <a href="{{ sub.get_absolute_url }}">{{ sub.name }}</a>
+                  </h2>
+                  <div class="brand-card__badges">
+                    <span class="badge">{{ sub.get_sector_display }}</span>
+                    {% if sub.founded_year %}
+                      <span class="badge badge--muted tabular-nums">تأسیس {{ sub.founded_year }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <p class="brand-card__summary">{{ sub.short_summary }}</p>
+            </div>
+
+            <div class="brand-card__actions">
+              <a href="{{ sub.get_absolute_url }}" class="brand-card__link">معرفی کامل شرکت ←</a>
+              <a href="{% url 'product_list' %}?brand={{ sub.slug }}" class="btn btn--ghost btn--sm">
+                محصولات
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>شرکتی در این حوزه یافت نشد</h3>
+        <p>برای مشاهده سایر زیرمجموعه‌های گروه صنعتی زر، فیلتر انتخاب‌شده را تغییر دهید.</p>
+        <a href="{% url 'brand_list' %}" class="btn btn--navy btn--sm">نمایش همه شرکت‌ها</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock content %}

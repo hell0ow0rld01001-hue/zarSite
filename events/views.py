@@ -6,7 +6,6 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import ListView
 from django import forms
-from django.contrib import messages
 from django.db import IntegrityError
 from django.utils import timezone
 from zarsite.utils import normalize_phone
@@ -39,7 +38,7 @@ class EventRegistrationForm(forms.ModelForm):
 
 def event_detail_view(request, pk):
     event = get_object_or_404(Event, pk=pk)
-    is_closed = (not event.is_active) or (
+    is_closed = (not event.is_registration_open) or (
         event.event_date is not None and event.event_date < timezone.now()
     )
 

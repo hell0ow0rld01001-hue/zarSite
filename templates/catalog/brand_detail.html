@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ subsidiary.name }} | شرکت‌های گروه صنعتی زر{% endblock title %}
+{% block meta_description %}{{ subsidiary.short_summary }}{% endblock meta_description %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div class="brand-hero">
+      <div class="brand-hero__emblem">
+        {% if subsidiary.logo %}
+          <img src="{{ subsidiary.logo.url }}" alt="{{ subsidiary.name }}">
+        {% else %}
+          <img src="{% static 'img/placeholders/'|add:subsidiary.placeholder_key|add:'.svg' %}" alt="{{ subsidiary.name }}">
+        {% endif %}
+      </div>
+      <div>
+        <nav aria-label="مسیر صفحه">
+          <ol class="breadcrumbs">
+            <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+            <li><a href="{% url 'brand_list' %}">شرکت‌های زیرمجموعه</a></li>
+            <li aria-current="page">{{ subsidiary.name }}</li>
+          </ol>
+        </nav>
+        <div class="brand-hero__meta">
+          <span class="badge badge--crimson">{{ subsidiary.get_sector_display }}</span>
+          {% if subsidiary.founded_year %}
+            <span class="badge badge--muted tabular-nums">سال تأسیس: {{ subsidiary.founded_year }}</span>
+          {% endif %}
+        </div>
+        <h1>{{ subsidiary.name }}</h1>
+        <p class="page-banner__subtitle">{{ subsidiary.short_summary }}</p>
+      </div>
+    </div>
+
+    <div class="product-detail__actions" style="margin-bottom: 0;">
+      {% if subsidiary.website_url %}
+        <a href="{{ subsidiary.website_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+          وب‌سایت اختصاصی
+        </a>
+      {% endif %}
+      <a href="{% url 'ticket_create' %}" class="btn btn--primary btn--sm">ارتباط با واحد فروش</a>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="brand-overview">
+      <div>
+        <h2>معرفی و مأموریت {{ subsidiary.name }}</h2>
+        <div class="brand-overview__copy">
+          {{ subsidiary.description|linebreaks }}
+        </div>
+
+        <dl class="brand-facts">
+          <div class="brand-facts__item">
+            <dt>حوزه فعالیت</dt>
+            <dd>{{ subsidiary.get_sector_display }}</dd>
+          </div>
+          {% if subsidiary.founded_year %}
+            <div class="brand-facts__item">
+              <dt>سال تأسیس</dt>
+              <dd class="tabular-nums">{{ subsidiary.founded_year }}</dd>
+            </div>
+          {% endif %}
+          <div class="brand-facts__item">
+            <dt>تعداد محصولات ثبت‌شده</dt>
+            <dd class="tabular-nums">{{ products|length }} محصول</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="brand-overview__media{% if not subsidiary.banner_image %} brand-overview__media--placeholder{% endif %}">
+        {% if subsidiary.banner_image %}
+          <img src="{{ subsidiary.banner_image.url }}" alt="{{ subsidiary.name }}">
+        {% else %}
+          <img src="{% static 'img/placeholders/'|add:subsidiary.placeholder_key|add:'.svg' %}" alt="{{ subsidiary.name }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="brand-products-heading">
+  <div class="container">
+    <div class="catalog-toolbar-meta">
+      <div>
+        <span class="page-banner__eyebrow">تولیدات و خدمات</span>
+        <h2 id="brand-products-heading">محصولات {{ subsidiary.name }}</h2>
+      </div>
+      <a href="{% url 'product_list' %}?brand={{ subsidiary.slug }}" class="btn btn--outline btn--sm">
+        جستجو در محصولات {{ subsidiary.name }}
+      </a>
+    </div>
+
+    {% if products %}
+      <div class="grid grid--3">
+        {% for product in products %}
+          <article class="product-card">
+            <a href="{{ product.get_absolute_url }}" class="product-card__stage">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:product.placeholder_key|add:'.svg' %}" alt="{{ product.name }}" loading="lazy">
+              {% endif %}
+            </a>
+            <div class="product-card__body">
+              <span class="product-card__cat">{{ product.category }}</span>
+              <h3 class="product-card__title">
+                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+              </h3>
+              <p class="product-card__desc">{{ product.short_description }}</p>
+              <div class="product-card__footer">
+                <a href="{{ product.get_absolute_url }}">مشاهده مشخصات ←</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>محصولی برای این شرکت ثبت نشده است</h3>
+        <p>برای دریافت کاتالوگ فنی و لیست خدمات {{ subsidiary.name }} می‌توانید با واحد فروش در ارتباط باشید.</p>
+        <a href="{% url 'ticket_create' %}" class="btn btn--primary btn--sm">ارسال درخواست به واحد فروش</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if other_subsidiaries %}
+<section class="section" aria-labelledby="other-brands-heading">
+  <div class="container">
+    <div class="catalog-toolbar-meta">
+      <h2 id="other-brands-heading">سایر شرکت‌های گروه صنعتی زر</h2>
+      <a href="{% url 'brand_list' %}" class="btn btn--ghost btn--sm">مشاهده همه شرکت‌ها</a>
+    </div>
+    <div class="other-brands-row">
+      {% for other in other_subsidiaries %}
+        <a href="{{ other.get_absolute_url }}" class="mini-brand-circle">
+          <div class="mini-brand-circle__img">
+            {% if other.logo %}
+              <img src="{{ other.logo.url }}" alt="{{ other.name }}" loading="lazy">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:other.placeholder_key|add:'.svg' %}" alt="{{ other.name }}" loading="lazy">
+            {% endif %}
+          </div>
+          <span class="mini-brand-circle__name">{{ other.name }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock content %}

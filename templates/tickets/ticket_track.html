@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}پیگیری تیکت پشتیبانی | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li><a href="{% url 'ticket_create' %}">پشتیبانی و تیکت</a></li>
+          <li aria-current="page">پیگیری تیکت</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">سامانه ارتباط با مشتریان، فروش و صادرات</span>
+      <h1>پیگیری وضعیت درخواست</h1>
+      <p class="page-banner__subtitle">
+        با وارد کردن کد پیگیری و شماره تماس ثبت‌شده، وضعیت بررسی و پاسخ کارشناس را مشاهده کنید.
+      </p>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="ticket-workspace">
+      {# ---- Right Navigation Rail (Sketch 5) ---- #}
+      <aside class="ticket-rail" aria-label="منوی سامانه تیکت">
+        <h2 class="ticket-rail__heading">سامانه پشتیبانی زر</h2>
+        <ul class="ticket-rail__nav">
+          <li>
+            <a href="{% url 'ticket_create' %}" class="ticket-rail__link">
+              <span>ثبت تیکت جدید</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'ticket_track' %}" class="ticket-rail__link is-active" aria-current="page">
+              <span>پیگیری وضعیت تیکت</span>
+            </a>
+          </li>
+          {% if user.is_staff %}
+            <li>
+              <a href="{% url 'admin:tickets_ticket_changelist' %}" class="ticket-rail__link">
+                <span>مدیریت و پاسخگویی (ادمین)</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="ticket-rail__hours">
+          <strong>راهنمای پیگیری</strong>
+          شماره تماس را دقیقاً مطابق شماره‌ای که هنگام ثبت تیکت وارد کرده‌اید درج نمایید (اعداد فارسی و انگلیسی هر دو پذیرفته می‌شوند).
+        </div>
+      </aside>
+
+      {# ---- Main Tracking Panel ---- #}
+      <div class="ticket-panel">
+        <div class="ticket-panel__head">
+          <h2>جستجوی تیکت ثبت‌شده</h2>
+          <p>اطلاعات زیر را وارد کنید تا آخرین وضعیت پرونده شما نمایش داده شود.</p>
+        </div>
+
+        <form action="{% url 'ticket_track' %}" method="post" class="form-stack">
+          {% csrf_token %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ticket-code-input" class="form-label">
+                کد پیگیری<span class="form-required">*</span>
+              </label>
+              <input
+                id="ticket-code-input"
+                type="text"
+                name="code"
+                value="{{ code }}"
+                placeholder="ZAR-..."
+                dir="ltr"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="ticket-phone-input" class="form-label">
+                شماره تماس<span class="form-required">*</span>
+              </label>
+              <input
+                id="ticket-phone-input"
+                type="tel"
+                name="phone"
+                value="{{ phone }}"
+                placeholder="09123456789"
+                dir="ltr"
+                required
+              >
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn--navy">استعلام وضعیت تیکت</button>
+          </div>
+        </form>
+
+        {% if ticket %}
+          <div class="ticket-result">
+            <div class="ticket-result__head">
+              <div>
+                <span class="badge {% if ticket.status == 'resolved' %}badge--success{% elif ticket.status == 'in_progress' %}badge--warning{% else %}badge--crimson{% endif %}">
+                  {{ ticket.get_status_display }}
+                </span>
+                <span class="badge badge--muted">{{ ticket.get_department_display }}</span>
+              </div>
+              <span class="ticket-code-value">{{ ticket.tracking_code }}</span>
+            </div>
+
+            <div class="ticket-result__body">
+              <h3 style="margin-bottom: var(--space-4);">{{ ticket.subject }}</h3>
+
+              <dl class="ticket-meta-grid">
+                <div>
+                  <dt>نام ثبت‌کننده</dt>
+                  <dd>{{ ticket.full_name }}</dd>
+                </div>
+                <div>
+                  <dt>تاریخ ثبت</dt>
+                  <dd>
+                    <time datetime="{{ ticket.created_at|date:'c' }}" data-jalali data-jalali-time="true">
+                      {{ ticket.created_at|date:"Y/m/d H:i" }}
+                    </time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>آخرین بروزرسانی</dt>
+                  <dd>
+                    <time datetime="{{ ticket.updated_at|date:'c' }}" data-jalali data-jalali-time="true">
+                      {{ ticket.updated_at|date:"Y/m/d H:i" }}
+                    </time>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="ticket-message-box">
+                <strong style="display: block; font-size: var(--text-xs); color: var(--color-ink-subtle); margin-bottom: var(--space-2);">
+                  متن درخواست شما:
+                </strong>
+                {{ ticket.message|linebreaks }}
+              </div>
+
+              {% if ticket.admin_reply %}
+                <div class="ticket-reply-box">
+                  <span class="ticket-reply-box__label">پاسخ کارشناس گروه صنعتی زر</span>
+                  {{ ticket.admin_reply|linebreaks }}
+                </div>
+              {% else %}
+                <p class="text-muted" style="font-size: var(--text-sm);">
+                  درخواست شما در صف بررسی واحد <strong>{{ ticket.get_department_display }}</strong> قرار دارد. پس از ثبت پاسخ کارشناس، متن آن در همین بخش قابل مشاهده خواهد بود.
+                </p>
+              {% endif %}
+            </div>
+          </div>
+        {% elif searched %}
+          <div class="empty-state" style="margin-top: var(--space-6);">
+            <h3>تیکتی با این مشخصات یافت نشد</h3>
+            <p>لطفاً صحت کد پیگیری و شماره تماس واردشده را دوباره بررسی کنید.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

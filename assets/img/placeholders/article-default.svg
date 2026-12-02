@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="تصویر خبر گروه صنعتی زر">
+  <rect width="640" height="400" fill="#1a2c44" />
+  <rect y="368" width="640" height="32" fill="#d61f26" />
+  <circle cx="520" cy="110" r="110" fill="#253b59" />
+  <circle cx="130" cy="310" r="85" fill="#253b59" />
+  <rect x="72" y="128" width="120" height="8" rx="4" fill="#c9a47b" />
+  <text x="72" y="185" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="30" font-weight="700">گروه صنعتی و پژوهشی زر</text>
+  <text x="72" y="226" fill="#c9a47b" font-family="Tahoma, sans-serif" font-size="18">اخبار، پژوهش و توسعه صنعت غذا</text>
+</svg>

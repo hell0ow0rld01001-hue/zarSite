@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="محصول گروه صنعتی زر">
+  <rect x="44" y="28" width="152" height="144" rx="12" fill="#1a2c44" />
+  <rect x="44" y="28" width="152" height="26" rx="6" fill="#d61f26" />
+  <rect x="64" y="76" width="112" height="44" rx="6" fill="#faf9f7" />
+  <text x="120" y="104" text-anchor="middle" fill="#1a2c44" font-family="Tahoma, sans-serif" font-size="16" font-weight="700">محصول زر</text>
+  <rect x="78" y="138" width="84" height="8" rx="4" fill="#c9a47b" />
+</svg>

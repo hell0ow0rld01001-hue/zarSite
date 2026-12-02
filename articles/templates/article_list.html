@@ -1,38 +1,153 @@
-<!-- templates/article_list.html -->
-
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Articles{% endblock title %}
+{% block title %}اخبار و مقالات | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/articles.css' %}">
+{% endblock extra_css %}
 
 {% block content %}
-    {% for article in articles_list %}
-        <div class="card">
-            <div class="card-header">
-                <span class="fw-bold">
-                    <a href="{{ article.get_absolute_url }}">
-                        {{ article.title }}
-                    </a>
-                </span>
-                &middot;
-                <span class="text-muted">
-                    by {{ article.author }} | {{ article.date }}
-                </span>
-            </div>
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">اخبار و مقالات</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">روابط عمومی، پژوهش و مجله تغذیه</span>
+      <h1>اخبار و مقالات گروه زر</h1>
+      <p class="page-banner__subtitle">
+        گزارش رویدادها و نمایشگاه‌ها، مقالات تخصصی صنایع غذایی، فعالیت‌های مسئولیت اجتماعی و مطالب آشپزی سالم.
+      </p>
+    </div>
 
-            <div class="card-body">
-                {{ article.body }}
+    {% if user.is_staff %}
+      <a href="{% url 'article_new' %}" class="btn btn--primary btn--sm">انتشار مطلب جدید</a>
+    {% endif %}
+  </div>
+</header>
 
-                {% if user.is_authenticated and article.author == user.username %}
-                    <a href="{% url 'article_edit' article.pk %}">Edit</a>
-                    <a href="{% url 'article_delete' article.pk %}">Delete</a>
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-pills" role="navigation" aria-label="فیلتر بر اساس دسته‌بندی">
+        <a
+          href="{% url 'article_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+          class="filter-pill{% if not active_category %} is-active{% endif %}"
+        >
+          همه مطالب
+        </a>
+        {% for key, label in categories %}
+          <a
+            href="{% url 'article_list' %}?category={{ key|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            class="filter-pill{% if active_category == key %} is-active{% endif %}"
+          >
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form action="{% url 'article_list' %}" method="get" class="articles-search" role="search">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category }}">
+        {% endif %}
+        <label for="article-search-input" class="sr-only">جستجو در اخبار و مقالات</label>
+        <input
+          id="article-search-input"
+          type="search"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control articles-search__input"
+          placeholder="جستجو در عنوان یا متن خبر..."
+        >
+        <button type="submit" class="btn btn--navy btn--sm">جستجو</button>
+      </form>
+    </div>
+
+    {% if active_category or search_query %}
+      <div class="articles-toolbar-meta">
+        <span>
+          نتایج فیلترشده
+          {% if search_query %}برای «<strong>{{ search_query }}</strong>»{% endif %}
+          — <span class="tabular-nums">{{ paginator.count }}</span> مطلب
+        </span>
+        <a href="{% url 'article_list' %}" class="btn btn--ghost btn--sm">پاک کردن فیلترها</a>
+      </div>
+    {% endif %}
+
+    {% if articles_list %}
+      <div class="article-stream">
+        {% for article in articles_list %}
+          <article class="article-wavy-card">
+            <a href="{{ article.get_absolute_url }}" class="article-wavy-card__media" aria-label="{{ article.title }}">
+              {% if article.cover_image %}
+                <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/placeholders/article-default.svg' %}" alt="{{ article.title }}" loading="lazy">
+              {% endif %}
+              <svg class="article-wavy-card__wave" viewBox="0 0 32 240" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 C20 40, 6 80, 22 120 C34 160, 10 200, 0 240 L0 240 L0 0 Z" fill="currentColor"/>
+              </svg>
+            </a>
+
+            <div class="article-wavy-card__body">
+              <div>
+                <div class="article-meta-row">
+                  <span class="badge badge--crimson">{{ article.get_category_display }}</span>
+                  <span>{{ article.author }}</span>
+                  <span>&middot;</span>
+                  <time datetime="{{ article.date|date:'c' }}" data-jalali>{{ article.date|date:"Y/m/d" }}</time>
+                </div>
+
+                <h2 class="article-wavy-card__title">
+                  <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+                </h2>
+
+                <p class="article-wavy-card__excerpt">
+                  {% if article.summary %}
+                    {{ article.summary }}
+                  {% else %}
+                    {{ article.body|truncatechars:210 }}
+                  {% endif %}
+                </p>
+              </div>
+
+              <div class="article-wavy-card__footer">
+                <a href="{{ article.get_absolute_url }}" class="article-wavy-card__read">مطالعه کامل مطلب ←</a>
+
+                {% if user.is_staff %}
+                  <div class="article-staff-actions">
+                    <a href="{% url 'article_edit' article.pk %}" class="btn btn--ghost btn--sm">ویرایش</a>
+                    <a href="{% url 'article_delete' article.pk %}" class="btn btn--danger btn--sm">حذف</a>
+                  </div>
                 {% endif %}
+              </div>
             </div>
+          </article>
+        {% endfor %}
+      </div>
 
-
-        </div>
-
-        <br>
-    {% empty %}
-        <p>No articles available.</p>
-    {% endfor %}
+      {% include "partials/_pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <h3>مطلبی یافت نشد</h3>
+        <p>
+          {% if search_query or active_category %}
+            با فیلتر یا عبارت جستجوی فعلی نتیجه‌ای ثبت نشده است.
+          {% else %}
+            هنوز خبر یا مقاله‌ای در سایت منتشر نشده است.
+          {% endif %}
+        </p>
+        {% if search_query or active_category %}
+          <a href="{% url 'article_list' %}" class="btn btn--navy btn--sm">نمایش همه مطالب</a>
+        {% elif user.is_staff %}
+          <a href="{% url 'article_new' %}" class="btn btn--primary btn--sm">انتشار اولین مطلب</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock content %}

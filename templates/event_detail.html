@@ -1,1 +1,179 @@
-<h1> nothing </h1>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | رویدادهای گروه صنعتی زر{% endblock title %}
+{% block meta_description %}{{ event.description|truncatechars:160 }}{% endblock meta_description %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li><a href="{% url 'event_list' %}">رویدادها</a></li>
+          <li aria-current="page">{{ event.title|truncatechars:45 }}</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">رویداد و همایش رسمی گروه زر</span>
+      <h1>{{ event.title }}</h1>
+    </div>
+    <a href="{% url 'event_list' %}" class="btn btn--ghost btn--sm">بازگشت به رویدادها</a>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    {# ---- 1. Top Box: Event Summary + QR Code (Sketch 1) ---- #}
+    <div class="event-hero-box">
+      <div>
+        <div class="event-hero-box__badges">
+          {% if is_closed %}
+            <span class="badge badge--muted">مهلت ثبت‌نام به پایان رسیده</span>
+          {% else %}
+            <span class="badge badge--success">پذیرش ثبت‌نام فعال</span>
+          {% endif %}
+          <span class="badge tabular-nums">{{ participant_count }} نفر ثبت‌نام کرده‌اند</span>
+        </div>
+
+        <h2 class="event-hero-box__title">{{ event.title }}</h2>
+        <p class="text-muted">
+          برای حضور در این رویداد می‌توانید از طریق فرم ثبت‌نام در پایین همین صفحه اقدام کنید یا با اسکن رمزینه پاسخ سریع (QR) صفحه را در تلفن همراه خود باز کنید.
+        </p>
+
+        <div class="event-hero-box__facts">
+          {% if event.event_date %}
+            <div class="event-hero-box__fact">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <time datetime="{{ event.event_date|date:'c' }}" data-jalali data-jalali-time="true">
+                {{ event.event_date|date:"Y/m/d H:i" }}
+              </time>
+            </div>
+          {% endif %}
+
+          {% if event.location %}
+            <div class="event-hero-box__fact">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <span>{{ event.location }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="event-qr-panel">
+        <img
+          src="{{ qr_data_uri }}"
+          alt="کد QR صفحه رویداد {{ event.title }}"
+          class="event-qr-panel__img"
+        >
+        <span class="event-qr-panel__caption">اسکن برای دسترسی سریع و اشتراک‌گذاری</span>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm btn--block"
+          data-copy-text="{{ current_url }}"
+        >
+          کپی لینک رویداد
+        </button>
+      </div>
+    </div>
+
+    {# ---- 2. Center: Cover Image & Full Description (Sketch 1) ---- #}
+    <div class="event-description-block">
+      {% if event.cover_image %}
+        <div class="event-description-block__cover">
+          <img src="{{ event.cover_image.url }}" alt="{{ event.title }}">
+        </div>
+      {% endif %}
+
+      <span class="event-description-block__label">شرح و محورهای رویداد</span>
+      <div class="event-description-block__prose">
+        {% if event.description %}
+          {{ event.description|linebreaks }}
+        {% else %}
+          <p class="text-muted">اطلاعات تکمیلی این رویداد متعاقباً از طریق روابط عمومی گروه صنعتی زر اطلاع‌رسانی خواهد شد.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ---- 3. Bottom: Horizontal Registration Bar (Sketch 1) ---- #}
+    {% if is_closed %}
+      <div class="event-closed-notice">
+        <div>
+          <h3>ثبت‌نام در این رویداد بسته شده است</h3>
+          <p class="text-muted">مهلت ثبت‌نام به پایان رسیده یا ظرفیت تکمیل شده است. می‌توانید سایر رویدادهای پیش‌رو را بررسی کنید.</p>
+        </div>
+        <a href="{% url 'event_list' %}" class="btn btn--navy btn--sm">مشاهده سایر رویدادها</a>
+      </div>
+    {% else %}
+      <div id="register" class="event-register-bar">
+        <div class="event-register-bar__head">
+          <h2>ثبت‌نام شرکت در رویداد</h2>
+          <p>نام و شماره تماس خود را وارد کنید تا حضور شما در فهرست مهمانان ثبت شود.</p>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="form-non-field-errors" role="alert" style="margin-bottom: var(--space-4);">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <form action="{% url 'event_detail' event.pk %}#register" method="post" class="event-register-form" novalidate>
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label for="{{ form.full_name.id_for_label }}" class="form-label">
+              نام و نام خانوادگی<span class="form-required">*</span>
+            </label>
+            <input
+              type="text"
+              name="{{ form.full_name.html_name }}"
+              id="{{ form.full_name.id_for_label }}"
+              value="{{ form.full_name.value|default:'' }}"
+              placeholder="نام و نام خانوادگی خود را وارد کنید"
+              required
+            >
+            {% if form.full_name.errors %}
+              <ul class="form-errors">
+                {% for error in form.full_name.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+              شماره تماس<span class="form-required">*</span>
+            </label>
+            <input
+              type="tel"
+              name="{{ form.phone_number.html_name }}"
+              id="{{ form.phone_number.id_for_label }}"
+              value="{{ form.phone_number.value|default:'' }}"
+              placeholder="09123456789"
+              dir="ltr"
+              required
+            >
+            {% if form.phone_number.errors %}
+              <ul class="form-errors">
+                {% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="event-register-form__submit">
+            <button type="submit" class="btn btn--primary btn--block">تأیید و ثبت‌نام</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock content %}

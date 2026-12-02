@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 
 class Event(models.Model):
@@ -11,6 +12,14 @@ class Event(models.Model):
     is_active = models.BooleanField("پذیرش ثبت‌نام فعال", default=True)
     created_at = models.DateTimeField("تاریخ ایجاد", auto_now_add=True)
 
+    @property
+    def is_registration_open(self) -> bool:
+        if not self.is_active:
+            return False
+        if self.event_date is not None and self.event_date < timezone.now():
+            return False
+        return True
+    
     class Meta:
         ordering = ["-event_date", "-created_at"]
         verbose_name = "رویداد"
