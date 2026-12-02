@@ -19,7 +19,7 @@
           <li aria-current="page">{{ object.get_category_display }}</li>
         </ol>
       </nav>
-      <div class="article-meta-row" style="margin-bottom: var(--space-3);">
+      <div class="article-meta-row mb-3">
         <span class="badge badge--crimson">{{ object.get_category_display }}</span>
         <span>نویسنده: {{ object.author }}</span>
         <span>&middot;</span>
@@ -96,7 +96,7 @@
               {% endfor %}
             </ul>
           {% else %}
-            <p class="text-muted" style="margin-bottom: var(--space-5);">
+            <p class="text-muted mb-5">
               هنوز دیدگاهی برای این مطلب ثبت نشده است. نخستین نفر باشید که نظر خود را ثبت می‌کند.
             </p>
           {% endif %}
@@ -165,7 +165,7 @@
 
         <div class="sidebar-box">
           <h2 class="sidebar-box__title">ارتباط با روابط عمومی</h2>
-          <p class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-4);">
+          <p class="text-muted text-sm mb-4">
             برای پرسش‌های رسانه‌ای، همکاری‌های پژوهشی یا ارتباط با گروه صنعتی زر پیام خود را ثبت کنید.
           </p>
           <a href="{% url 'ticket_create' %}" class="btn btn--primary btn--sm btn--block">ثبت تیکت و پیام</a>

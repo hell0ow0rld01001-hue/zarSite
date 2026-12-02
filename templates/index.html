@@ -10,95 +10,97 @@
 {% block content %}
 {# ==================== 1. INTERACTIVE KITCHEN HERO ==================== #}
 <section class="hero-stage" aria-label="ویترین تعاملی محصولات گروه صنعتی زر">
-  <div class="hero-stage__canvas">
-    {# Easy swap: replace assets/img/placeholders/hero-kitchen.svg with your final kitchen artwork #}
-    <img
-      src="{% static 'img/placeholders/hero-kitchen.svg' %}"
-      alt="آشپزخانه و محصولات غذایی گروه صنعتی زر"
-      class="hero-stage__backdrop"
-    >
+  <div class="hero-stage__frame">
+    <div class="hero-stage__canvas">
+      {# Easy swap: replace assets/img/placeholders/hero-kitchen.svg with your final kitchen artwork #}
+      <img
+        src="{% static 'img/placeholders/hero-kitchen.svg' %}"
+        alt="آشپزخانه و محصولات غذایی گروه صنعتی زر"
+        class="hero-stage__backdrop"
+      >
 
-    {# Upper-right Open Cabinet Products: Oil & Pasta #}
-    <div class="hero-cabinet">
-      {% with oil=hero_products.cabinet_oil %}
-        {% if oil %}
-          <a href="{{ oil.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ oil.name }}">
-            {% if oil.image %}
-              <img src="{{ oil.image.url }}" alt="{{ oil.name }}">
-            {% else %}
-              <img src="{% static 'img/placeholders/'|add:oil.placeholder_key|add:'.svg' %}" alt="{{ oil.name }}">
-            {% endif %}
-            <span class="hero-hotspot-tag">{{ oil.subsidiary.name }}</span>
-          </a>
-        {% endif %}
-      {% endwith %}
+      {# Upper-right Open Cabinet Products: Oil & Pasta #}
+      <div class="hero-cabinet">
+        {% with oil=hero_products.cabinet_oil %}
+          {% if oil %}
+            <a href="{{ oil.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ oil.name }}">
+              {% if oil.image %}
+                <img src="{{ oil.image.url }}" alt="{{ oil.name }}">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:oil.placeholder_key|add:'.svg' %}" alt="{{ oil.name }}">
+              {% endif %}
+              <span class="hero-hotspot-tag">{{ oil.subsidiary.name }}</span>
+            </a>
+          {% endif %}
+        {% endwith %}
 
-      {% with pasta=hero_products.cabinet_pasta %}
-        {% if pasta %}
-          <a href="{{ pasta.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ pasta.name }}">
-            {% if pasta.image %}
-              <img src="{{ pasta.image.url }}" alt="{{ pasta.name }}">
-            {% else %}
-              <img src="{% static 'img/placeholders/'|add:pasta.placeholder_key|add:'.svg' %}" alt="{{ pasta.name }}">
-            {% endif %}
-            <span class="hero-hotspot-tag">{{ pasta.subsidiary.name }}</span>
-          </a>
-        {% endif %}
-      {% endwith %}
+        {% with pasta=hero_products.cabinet_pasta %}
+          {% if pasta %}
+            <a href="{{ pasta.get_absolute_url }}" class="hero-cabinet__item" aria-label="{{ pasta.name }}">
+              {% if pasta.image %}
+                <img src="{{ pasta.image.url }}" alt="{{ pasta.name }}">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:pasta.placeholder_key|add:'.svg' %}" alt="{{ pasta.name }}">
+              {% endif %}
+              <span class="hero-hotspot-tag">{{ pasta.subsidiary.name }}</span>
+            </a>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {# Bottom-left Interactive Grain & Flour Sacks overlapping the Crimson Band #}
+      <div class="hero-sacks" aria-label="محصولات پایه غلات و آرد زر">
+        {% with flour=hero_products.sack_flour %}
+          {% if flour %}
+            <a href="{{ flour.get_absolute_url }}" class="hero-sack" aria-label="{{ flour.name }}">
+              <span class="hero-sack__badge">
+                <strong>{{ flour.name }}</strong>
+                <span>{{ flour.subsidiary.name }}</span>
+              </span>
+              {% if flour.image %}
+                <img src="{{ flour.image.url }}" alt="{{ flour.name }}">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:flour.placeholder_key|add:'.svg' %}" alt="{{ flour.name }}">
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endwith %}
+
+        {% with grains=hero_products.sack_grains %}
+          {% if grains %}
+            <a href="{{ grains.get_absolute_url }}" class="hero-sack" aria-label="{{ grains.name }}">
+              <span class="hero-sack__badge">
+                <strong>{{ grains.name }}</strong>
+                <span>{{ grains.subsidiary.name }}</span>
+              </span>
+              {% if grains.image %}
+                <img src="{{ grains.image.url }}" alt="{{ grains.name }}">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:grains.placeholder_key|add:'.svg' %}" alt="{{ grains.name }}">
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endwith %}
+
+        {% with wheat=hero_products.sack_wheat %}
+          {% if wheat %}
+            <a href="{{ wheat.get_absolute_url }}" class="hero-sack" aria-label="{{ wheat.name }}">
+              <span class="hero-sack__badge">
+                <strong>{{ wheat.name }}</strong>
+                <span>{{ wheat.subsidiary.name }}</span>
+              </span>
+              {% if wheat.image %}
+                <img src="{{ wheat.image.url }}" alt="{{ wheat.name }}">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:wheat.placeholder_key|add:'.svg' %}" alt="{{ wheat.name }}">
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endwith %}
+      </div>
     </div>
 
-    {# Bottom-left Interactive Grain & Flour Sacks overlapping the Crimson Band #}
-    <div class="hero-sacks" aria-label="محصولات پایه غلات و آرد زر">
-      {% with flour=hero_products.sack_flour %}
-        {% if flour %}
-          <a href="{{ flour.get_absolute_url }}" class="hero-sack" aria-label="{{ flour.name }}">
-            <span class="hero-sack__badge">
-              <strong>{{ flour.name }}</strong>
-              <span>{{ flour.subsidiary.name }}</span>
-            </span>
-            {% if flour.image %}
-              <img src="{{ flour.image.url }}" alt="{{ flour.name }}">
-            {% else %}
-              <img src="{% static 'img/placeholders/'|add:flour.placeholder_key|add:'.svg' %}" alt="{{ flour.name }}">
-            {% endif %}
-          </a>
-        {% endif %}
-      {% endwith %}
-
-      {% with grains=hero_products.sack_grains %}
-        {% if grains %}
-          <a href="{{ grains.get_absolute_url }}" class="hero-sack" aria-label="{{ grains.name }}">
-            <span class="hero-sack__badge">
-              <strong>{{ grains.name }}</strong>
-              <span>{{ grains.subsidiary.name }}</span>
-            </span>
-            {% if grains.image %}
-              <img src="{{ grains.image.url }}" alt="{{ grains.name }}">
-            {% else %}
-              <img src="{% static 'img/placeholders/'|add:grains.placeholder_key|add:'.svg' %}" alt="{{ grains.name }}">
-            {% endif %}
-          </a>
-        {% endif %}
-      {% endwith %}
-
-      {% with wheat=hero_products.sack_wheat %}
-        {% if wheat %}
-          <a href="{{ wheat.get_absolute_url }}" class="hero-sack" aria-label="{{ wheat.name }}">
-            <span class="hero-sack__badge">
-              <strong>{{ wheat.name }}</strong>
-              <span>{{ wheat.subsidiary.name }}</span>
-            </span>
-            {% if wheat.image %}
-              <img src="{{ wheat.image.url }}" alt="{{ wheat.name }}">
-            {% else %}
-              <img src="{% static 'img/placeholders/'|add:wheat.placeholder_key|add:'.svg' %}" alt="{{ wheat.name }}">
-            {% endif %}
-          </a>
-        {% endif %}
-      {% endwith %}
-    </div>
-
-    {# Floating Navy Icon Rail + Live Popover Preview Card #}
+    {# Floating Navy Icon Rail + Live Popover Preview Card (stacks cleanly below canvas on mobile) #}
     <div class="hero-rail">
       <ul class="hero-rail__list" aria-label="دسترسی سریع بخش‌های سایت">
         <li>
@@ -219,7 +221,7 @@
         <div class="carousel-track" data-carousel-track>
           {% for product in featured_products %}
             <a href="{{ product.get_absolute_url }}" class="circle-card">
-              <div class="circle-card__media">
+              <div class="circle-card__media{% if not product.image %} circle-card__media--placeholder{% endif %}">
                 {% if product.image %}
                   <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
                 {% else %}
@@ -310,8 +312,8 @@
               {% else %}
                 <img src="{% static 'img/placeholders/article-default.svg' %}" alt="{{ article.title }}" loading="lazy">
               {% endif %}
-              <svg class="wavy-card__wave" viewBox="0 0 30 220" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 C18 35, 6 70, 20 110 C32 150, 10 185, 0 220 L0 220 L0 0 Z" fill="currentColor"/>
+              <svg class="wavy-card__wave" viewBox="0 0 32 240" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 L8 0 C22 38, 6 76, 20 115 C28 152, 8 190, 10 240 L0 240 Z" fill="currentColor"/>
               </svg>
             </div>
             <div class="wavy-card__body">

@@ -38,8 +38,8 @@
               {% else %}
                 <img src="{% static 'img/placeholders/event-default.svg' %}" alt="{{ event.title }}" loading="lazy">
               {% endif %}
-              <span class="badge {% if event.is_active %}badge--success{% else %}badge--muted{% endif %} event-card__status">
-                {% if event.is_active %}ثبت‌نام فعال{% else %}بسته‌شده{% endif %}
+              <span class="badge {% if event.is_registration_open %}badge--success{% else %}badge--muted{% endif %} event-card__status">
+                {% if event.is_registration_open %}ثبت‌نام فعال{% else %}بسته‌شده{% endif %}
               </span>
             </a>
 

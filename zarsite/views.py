@@ -42,14 +42,6 @@ def index_view(request):
     }
     featured_products = Product.objects.select_related("subsidiary").filter(is_featured=True)[:8]
     latest_articles = Articles.objects.all()[:6]
-    upcoming_events = (
-        Event.objects
-        .filter(
-            is_active=True,
-            event_date__gte=timezone.now(),
-        )
-        .order_by("event_date", "-created_at")[:3]
-    )
     return render(
         request,
         "index.html",

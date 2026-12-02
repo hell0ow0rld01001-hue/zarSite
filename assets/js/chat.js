@@ -51,6 +51,11 @@
     errorEl.hidden = true;
   }
 
+  function resizeInput() {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 110)}px`;
+  }
+
   function appendMessage(role, text) {
     const bubble = document.createElement("div");
     bubble.className = `chat-msg ${role === "user" ? "chat-msg--user" : "chat-msg--bot"}`;
@@ -146,6 +151,8 @@
     }
   });
 
+  input.addEventListener("input", resizeInput);
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isBusy) return;
@@ -159,8 +166,9 @@
     }
 
     clearError();
-    appendMessage("user", text);
+    const userBubble = appendMessage("user", text);
     input.value = "";
+    input.style.height = "auto";
 
     isBusy = true;
     sendBtn.disabled = true;
@@ -187,14 +195,23 @@
       typingNode.remove();
 
       if (!res.ok) {
+        userBubble.remove();
+        input.value = text;
+        resizeInput();
         showError(data.error || "خطا در ارتباط با دستیار هوشمند. لطفاً دوباره تلاش کنید.");
       } else if (data.reply) {
         appendMessage("model", data.reply);
       } else {
+        userBubble.remove();
+        input.value = text;
+        resizeInput();
         showError("پاسخ معتبری از سرور دریافت نشد.");
       }
     } catch {
       typingNode.remove();
+      userBubble.remove();
+      input.value = text;
+      resizeInput();
       showError("عدم برقراری ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی کنید.");
     } finally {
       isBusy = false;

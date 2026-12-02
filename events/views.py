@@ -6,10 +6,11 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import ListView
 from django import forms
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from zarsite.utils import normalize_phone
 from .models import Event, EventParticipant
+from zarsite.views import _is_rate_limited
 
 
 def generate_qr_svg_base64(url: str) -> str:
@@ -28,6 +29,8 @@ class EventListView(ListView):
 
 
 class EventRegistrationForm(forms.ModelForm):
+    phone_number = forms.CharField(max_length=32, label="شماره تماس")
+
     class Meta:
         model = EventParticipant
         fields = ("full_name", "phone_number")
@@ -38,13 +41,15 @@ class EventRegistrationForm(forms.ModelForm):
 
 def event_detail_view(request, pk):
     event = get_object_or_404(Event, pk=pk)
-    is_closed = (not event.is_registration_open) or (
-        event.event_date is not None and event.event_date < timezone.now()
-    )
+    is_closed = not event.is_registration_open
 
     if request.method == "POST":
         if is_closed:
             messages.error(request, "مهلت ثبت‌نام در این رویداد به پایان رسیده است.")
+            return redirect("event_detail", pk=event.pk)
+
+        if _is_rate_limited(request, "event_register", limit=10, window_seconds=60):
+            messages.error(request, "تعداد تلاش‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.")
             return redirect("event_detail", pk=event.pk)
 
         form = EventRegistrationForm(request.POST)
@@ -52,7 +57,8 @@ def event_detail_view(request, pk):
             participant = form.save(commit=False)
             participant.event = event
             try:
-                participant.save()
+                with transaction.atomic():
+                    participant.save()
                 messages.success(request, "اطلاعات شما با موفقیت در رویداد ثبت شد.")
             except IntegrityError:
                 messages.info(request, "این شماره تماس پیش‌تر برای این رویداد ثبت شده است.")

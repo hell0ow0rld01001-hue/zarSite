@@ -101,7 +101,7 @@
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end;">
+          <div class="form-actions-end">
             <button type="submit" class="btn btn--navy">استعلام وضعیت تیکت</button>
           </div>
         </form>
@@ -119,7 +119,7 @@
             </div>
 
             <div class="ticket-result__body">
-              <h3 style="margin-bottom: var(--space-4);">{{ ticket.subject }}</h3>
+              <h3 class="mb-4">{{ ticket.subject }}</h3>
 
               <dl class="ticket-meta-grid">
                 <div>
@@ -145,9 +145,7 @@
               </dl>
 
               <div class="ticket-message-box">
-                <strong style="display: block; font-size: var(--text-xs); color: var(--color-ink-subtle); margin-bottom: var(--space-2);">
-                  متن درخواست شما:
-                </strong>
+                <span class="ticket-reply-box__label">متن درخواست شما:</span>
                 {{ ticket.message|linebreaks }}
               </div>
 
@@ -157,14 +155,14 @@
                   {{ ticket.admin_reply|linebreaks }}
                 </div>
               {% else %}
-                <p class="text-muted" style="font-size: var(--text-sm);">
+                <p class="text-muted text-sm">
                   درخواست شما در صف بررسی واحد <strong>{{ ticket.get_department_display }}</strong> قرار دارد. پس از ثبت پاسخ کارشناس، متن آن در همین بخش قابل مشاهده خواهد بود.
                 </p>
               {% endif %}
             </div>
           </div>
         {% elif searched %}
-          <div class="empty-state" style="margin-top: var(--space-6);">
+          <div class="empty-state mt-6">
             <h3>تیکتی با این مشخصات یافت نشد</h3>
             <p>لطفاً صحت کد پیگیری و شماره تماس واردشده را دوباره بررسی کنید.</p>
           </div>
