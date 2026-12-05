@@ -1,5 +1,7 @@
-import base64
-import io
+from django.views.generic import TemplateView , DetailView ,CreateView
+from .models import Event
+from .forms import ParticipantsForm
+from environs import Env
 import qrcode
 import qrcode.image.svg
 from django.contrib import messages
@@ -83,3 +85,4 @@ def event_detail_view(request, pk):
             "participant_count": event.participants.count(),
         },
     )
+

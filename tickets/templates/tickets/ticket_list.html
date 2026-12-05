@@ -1,0 +1,94 @@
+{% extends "tickets/base_tickets.html" %}
+
+{% block title %}All Tickets{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+    <h1 style="margin: 0; font-size: 1.5rem;">Support Tickets</h1>
+    <a href="{% url 'tickets:ticket_create' %}" class="btn btn-primary">+ Create Ticket</a>
+</div>
+
+<form method="get" class="card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
+    <div>
+        <label for="q">Search</label>
+        <input type="text" id="q" name="q" value="{{ current_q }}" placeholder="Title, description, category...">
+    </div>
+    <div>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+            <option value="">All Priorities</option>
+            {% for value, label in priority_choices %}
+                <option value="{{ value }}" {% if current_priority == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline">Reset</a>
+    </div>
+</form>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    {% if tickets %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Submitter</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Created</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td>
+                            <a href="{{ ticket.get_absolute_url }}" style="font-weight: 600; color: var(--primary); text-decoration: none;">
+                                #{{ ticket.pk }} {{ ticket.title }}
+                            </a>
+                            {% if ticket.category %}
+                                <div class="meta">Category: {{ ticket.category }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.submitter_display }}</td>
+                        <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                        <td><span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td class="meta">{{ ticket.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="meta">{{ ticket.updated_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="padding: 2rem; text-align: center;">
+            <p class="meta">No tickets found.</p>
+            <a href="{% url 'tickets:ticket_create' %}" class="btn btn-primary">Create the first ticket</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if is_paginated %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="meta">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if page_obj.has_previous %}
+                <a class="btn btn-outline" href="?page={{ page_obj.previous_page_number }}&q={{ current_q }}&status={{ current_status }}&priority={{ current_priority }}">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a class="btn btn-outline" href="?page={{ page_obj.next_page_number }}&q={{ current_q }}&status={{ current_status }}&priority={{ current_priority }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

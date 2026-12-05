@@ -1,4 +1,5 @@
 from django.contrib import admin
+
 from .models import Ticket
 
 
@@ -8,3 +9,4 @@ class TicketAdmin(admin.ModelAdmin):
     list_filter = ("status", "department")
     search_fields = ("tracking_code", "full_name", "phone_number", "subject")
     readonly_fields = ("tracking_code", "created_at", "updated_at")
+

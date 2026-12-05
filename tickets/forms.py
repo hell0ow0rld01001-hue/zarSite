@@ -1,4 +1,5 @@
 from django import forms
+
 from .models import Ticket
 from zarsite.utils import normalize_phone
 
@@ -21,3 +22,4 @@ class TicketForm(forms.ModelForm):
 
     def clean_phone_number(self):
         return normalize_phone(self.cleaned_data["phone_number"])
+

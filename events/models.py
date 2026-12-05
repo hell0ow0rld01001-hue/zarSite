@@ -4,6 +4,7 @@ from django.utils import timezone
 
 
 class Event(models.Model):
+
     title = models.CharField("عنوان رویداد", max_length=200)
     description = models.TextField("شرح رویداد", blank=True)
     event_date = models.DateTimeField("تاریخ برگزاری", blank=True, null=True)
@@ -25,6 +26,7 @@ class Event(models.Model):
         verbose_name = "رویداد"
         verbose_name_plural = "رویدادها"
 
+
     def __str__(self):
         return self.title
 
@@ -33,6 +35,7 @@ class Event(models.Model):
 
 
 class EventParticipant(models.Model):
+
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="participants", verbose_name="رویداد")
     full_name = models.CharField("نام و نام خانوادگی", max_length=150)
     phone_number = models.CharField("شماره تماس", max_length=20)
@@ -48,6 +51,7 @@ class EventParticipant(models.Model):
                 name="unique_event_participant_phone",
             )
         ]
+
 
     def __str__(self):
         return f"{self.full_name} ({self.phone_number})"

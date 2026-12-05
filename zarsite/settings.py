@@ -21,6 +21,7 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
     
 INSTALLED_APPS = [
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
     "events",
     "tickets",
     "catalog",
+
 ]
 
 MIDDLEWARE = [
@@ -94,5 +96,6 @@ LOGIN_REDIRECT_URL = "index"
 LOGOUT_REDIRECT_URL = "index"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
