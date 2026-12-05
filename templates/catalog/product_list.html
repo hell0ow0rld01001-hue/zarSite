@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}کاتالوگ محصولات | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">کاتالوگ محصولات</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">تولیدات غذایی و صنعتی</span>
+      <h1>محصولات گروه صنعتی زر</h1>
+      <p class="page-banner__subtitle">
+        مجموعه کامل محصولات مصرفی و مواد اولیه صنعتی تولیدشده توسط شرکت‌های زیرمجموعه گروه زر.
+      </p>
+    </div>
+    <a href="{% url 'ticket_create' %}" class="btn btn--primary btn--sm">استعلام فروش و صادرات</a>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-pills" role="navigation" aria-label="فیلتر بر اساس شرکت تولیدکننده">
+        <a
+          href="{% url 'product_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+          class="filter-pill{% if not active_brand %} is-active{% endif %}"
+        >
+          همه برندها
+        </a>
+        {% for sub in subsidiaries %}
+          <a
+            href="{% url 'product_list' %}?brand={{ sub.slug|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            class="filter-pill{% if active_brand == sub.slug %} is-active{% endif %}"
+          >
+            {{ sub.name }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form action="{% url 'product_list' %}" method="get" class="catalog-search" role="search">
+        {% if active_brand %}
+          <input type="hidden" name="brand" value="{{ active_brand }}">
+        {% endif %}
+        <label for="product-search-input" class="sr-only">جستجوی محصول</label>
+        <input
+          id="product-search-input"
+          type="search"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control catalog-search__input"
+          placeholder="جستجو در نام محصول یا دسته‌بندی..."
+        >
+        <button type="submit" class="btn btn--navy btn--sm">جستجو</button>
+      </form>
+    </div>
+
+    {% if active_brand or search_query %}
+      <div class="catalog-toolbar-meta">
+        <span>
+          نتایج فیلترشده
+          {% if search_query %}برای «<strong>{{ search_query }}</strong>»{% endif %}
+          — <span class="tabular-nums">{{ paginator.count }}</span> محصول
+        </span>
+        <a href="{% url 'product_list' %}" class="btn btn--ghost btn--sm">پاک کردن فیلترها</a>
+      </div>
+    {% endif %}
+
+    {% if products %}
+      <div class="grid grid--3">
+        {% for product in products %}
+          <article class="product-card">
+            <a href="{{ product.get_absolute_url }}" class="product-card__stage">
+              <span class="badge product-card__brand-tag">{{ product.subsidiary.name }}</span>
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/placeholders/'|add:product.placeholder_key|add:'.svg' %}" alt="{{ product.name }}" loading="lazy">
+              {% endif %}
+            </a>
+            <div class="product-card__body">
+              <span class="product-card__cat">{{ product.category }}</span>
+              <h2 class="product-card__title">
+                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+              </h2>
+              <p class="product-card__desc">{{ product.short_description }}</p>
+              <div class="product-card__footer">
+                <a href="{{ product.get_absolute_url }}">مشاهده مشخصات ←</a>
+                <a href="{{ product.subsidiary.get_absolute_url }}" class="text-subtle">{{ product.subsidiary.name }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% include "partials/_pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <h3>محصولی با این مشخصات یافت نشد</h3>
+        <p>عبارت جستجو را تغییر دهید یا تمام محصولات گروه زر را مشاهده کنید.</p>
+        <a href="{% url 'product_list' %}" class="btn btn--navy btn--sm">نمایش همه محصولات</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock content %}

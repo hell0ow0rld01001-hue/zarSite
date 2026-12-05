@@ -1,100 +1,56 @@
-from django.conf import settings
-from django.db import models
-from django.urls import reverse
-from django.utils import timezone
+
+import secrets
+from django.db import IntegrityError, models, transaction
 
 
 class Ticket(models.Model):
-    class Status(models.TextChoices):
-        OPEN = "open", "Open"
-        IN_PROGRESS = "in_progress", "In progress"
-        WAITING_FOR_USER = "waiting_for_user", "Waiting for user"
-        RESOLVED = "resolved", "Resolved"
-        CLOSED = "closed", "Closed"
+    DEPARTMENT_CHOICES = [
+        ("support", "پشتیبانی مشتریان و مصرف‌کنندگان"),
+        ("sales", "فروش و امور نمایندگی‌ها"),
+        ("export", "صادرات و بازرگانی بین‌الملل"),
+        ("careers", "منابع انسانی و همکاری"),
+        ("pr", "روابط عمومی و شکایات"),
+    ]
+    STATUS_CHOICES = [
+        ("open", "ثبت‌شده (در انتظار بررسی)"),
+        ("in_progress", "در حال پیگیری"),
+        ("resolved", "پاسخ داده شده"),
+    ]
 
-    class Priority(models.TextChoices):
-        LOW = "low", "Low"
-        NORMAL = "normal", "Normal"
-        HIGH = "high", "High"
-        URGENT = "urgent", "Urgent"
-
-    title = models.CharField(max_length=200)
-    description = models.TextField()
-    category = models.CharField(max_length=100, blank=True, default="")
-    status = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.OPEN,
-    )
-    priority = models.CharField(
-        max_length=20,
-        choices=Priority.choices,
-        default=Priority.NORMAL,
-    )
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="tickets",
-    )
-    contact_name = models.CharField(max_length=150, blank=True, default="")
-    contact_email = models.EmailField(blank=True, default="")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    tracking_code = models.CharField(
+    "کد پیگیری",
+    max_length=36,
+    unique=True,
+    editable=False,
+)
+    full_name = models.CharField("نام و نام خانوادگی", max_length=150)
+    phone_number = models.CharField("شماره تماس", max_length=20)
+    email = models.EmailField("ایمیل (اختیاری)", blank=True)
+    department = models.CharField("واحد مربوطه", max_length=20, choices=DEPARTMENT_CHOICES, default="support")
+    subject = models.CharField("موضوع پیام", max_length=200)
+    message = models.TextField("شرح درخواست")
+    status = models.CharField("وضعیت", max_length=20, choices=STATUS_CHOICES, default="open")
+    admin_reply = models.TextField("پاسخ کارشناس", blank=True)
+    created_at = models.DateTimeField("تاریخ ثبت", auto_now_add=True)
+    updated_at = models.DateTimeField("آخرین بروزرسانی", auto_now=True)
 
     class Meta:
-        ordering = ["-updated_at", "-created_at"]
-
-    def __str__(self):
-        return f"#{self.pk} - {self.title}"
-
-    def get_absolute_url(self):
-        return reverse("tickets:ticket_detail", kwargs={"pk": self.pk})
-
-    @property
-    def submitter_display(self):
-        if self.created_by:
-            full_name = self.created_by.get_full_name().strip()
-            return full_name or self.created_by.get_username()
-        if self.contact_name.strip():
-            return self.contact_name.strip()
-        return "Guest"
-
-
-class TicketReply(models.Model):
-    ticket = models.ForeignKey(
-        Ticket,
-        on_delete=models.CASCADE,
-        related_name="replies",
-    )
-    body = models.TextField()
-    author = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="ticket_replies",
-    )
-    author_name = models.CharField(max_length=150, blank=True, default="")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["created_at", "id"]
-
-    def __str__(self):
-        return f"Reply #{self.pk} on Ticket #{self.ticket_id}"
-
-    @property
-    def author_display(self):
-        if self.author:
-            full_name = self.author.get_full_name().strip()
-            return full_name or self.author.get_username()
-        if self.author_name.strip():
-            return self.author_name.strip()
-        return "Guest"
+        ordering = ["-created_at"]
+        verbose_name = "تیکت پشتیبانی"
+        verbose_name_plural = "تیکت‌های پشتیبانی"
 
     def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        Ticket.objects.filter(pk=self.ticket_id).update(updated_at=timezone.now())
+        if self.tracking_code:
+            return super().save(*args, **kwargs)
+
+        for _ in range(10):
+            self.tracking_code = f"ZAR-{secrets.token_hex(16).upper()}"
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                self.tracking_code = ""
+        raise RuntimeError("Failed to generate a unique tracking code.")
+
+    def __str__(self):
+        return f"{self.tracking_code} - {self.subject}"

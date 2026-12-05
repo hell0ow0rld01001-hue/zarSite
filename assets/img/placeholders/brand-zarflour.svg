@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="آرد زر">
+  <circle cx="60" cy="60" r="56" fill="#f4efe8" stroke="#c9a47b" stroke-width="4" />
+  <text x="60" y="57" text-anchor="middle" fill="#1a2c44" font-family="Tahoma, sans-serif" font-size="20" font-weight="700">آرد زر</text>
+  <rect x="34" y="68" width="52" height="5" rx="2.5" fill="#d61f26" />
+  <text x="60" y="88" text-anchor="middle" fill="#596370" font-family="Tahoma, sans-serif" font-size="10">ZAR FLOUR</text>
+</svg>

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ثبت تیکت پشتیبانی | گروه صنعتی و پژوهشی زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li aria-current="page">پشتیبانی و ثبت تیکت</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">سامانه ارتباط با مشتریان، فروش و صادرات</span>
+      <h1>ثبت درخواست و تیکت پشتیبانی</h1>
+      <p class="page-banner__subtitle">
+        پیام خود را مستقیماً به واحد مربوطه ارسال کنید و کد پیگیری اختصاصی دریافت نمایید.
+      </p>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="ticket-workspace">
+      {# ---- Right Navigation Rail (Sketch 5) ---- #}
+      <aside class="ticket-rail" aria-label="منوی سامانه تیکت">
+        <h2 class="ticket-rail__heading">سامانه پشتیبانی زر</h2>
+        <ul class="ticket-rail__nav">
+          <li>
+            <a href="{% url 'ticket_create' %}" class="ticket-rail__link is-active" aria-current="page">
+              <span>ثبت تیکت جدید</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'ticket_track' %}" class="ticket-rail__link">
+              <span>پیگیری وضعیت تیکت</span>
+            </a>
+          </li>
+          {% if user.is_staff %}
+            <li>
+              <a href="{% url 'admin:tickets_ticket_changelist' %}" class="ticket-rail__link">
+                <span>مدیریت و پاسخگویی (ادمین)</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="ticket-rail__hours">
+          <strong>ساعات پاسخگویی کارشناسان</strong>
+          شنبه تا چهارشنبه: ۸:۰۰ تا ۱۷:۰۰<br>
+          پنج‌شنبه‌ها: ۸:۰۰ تا ۱۲:۳۰<br>
+          برای پرسش‌های عمومی سریع می‌توانید از دستیار هوشمند پایین صفحه نیز استفاده کنید.
+        </div>
+      </aside>
+
+      {# ---- Main Workspace Panel (Sketch 5) ---- #}
+      <div class="ticket-panel">
+        {% if submitted_code %}
+          <div class="ticket-receipt" role="status">
+            <h2 class="ticket-receipt__title">درخواست شما با موفقیت ثبت شد</h2>
+            <p class="ticket-receipt__note">
+              لطفاً این کد پیگیری را ذخیره یا کپی کنید؛ این کد فقط یک‌بار نمایش داده می‌شود و برای مشاهده پاسخ کارشناس همراه با شماره تماس شما لازم است.
+            </p>
+            <div class="ticket-code-box">
+              <span class="ticket-code-value">{{ submitted_code }}</span>
+              <button
+                type="button"
+                class="btn btn--navy btn--sm"
+                data-copy-text="{{ submitted_code }}"
+              >
+                کپی کد پیگیری
+              </button>
+            </div>
+            <div class="ticket-receipt__actions">
+              <a href="{% url 'ticket_track' %}" class="btn btn--outline btn--sm">ورود به صفحه پیگیری تیکت ←</a>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="ticket-panel__head">
+          <h2>فرم ثبت تیکت جدید</h2>
+          <p>تمامی فیلدهای ستاره‌دار برای بررسی و ارجاع دقیق به واحد مربوطه الزامی هستند.</p>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="form-non-field-errors" role="alert">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <form action="{% url 'ticket_create' %}" method="post" class="form-stack" novalidate>
+          {% csrf_token %}
+
+          {# Row 1: Who (اطلاعات تماس) #}
+          <span class="ticket-form-section-title">۱. مشخصات فرستنده</span>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.full_name.id_for_label }}" class="form-label">
+                {{ form.full_name.label }}<span class="form-required">*</span>
+              </label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}
+                <ul class="form-errors">
+                  {% for error in form.full_name.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                {{ form.phone_number.label }}<span class="form-required">*</span>
+              </label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}
+                <ul class="form-errors">
+                  {% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}" class="form-label">
+              {{ form.email.label }}
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <ul class="form-errors">
+                {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          {# Row 2: Why (واحد و موضوع) #}
+          <span class="ticket-form-section-title">۲. موضوع و واحد مربوطه</span>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.department.id_for_label }}" class="form-label">
+                {{ form.department.label }}<span class="form-required">*</span>
+              </label>
+              {{ form.department }}
+              {% if form.department.errors %}
+                <ul class="form-errors">
+                  {% for error in form.department.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.subject.id_for_label }}" class="form-label">
+                {{ form.subject.label }}<span class="form-required">*</span>
+              </label>
+              {{ form.subject }}
+              {% if form.subject.errors %}
+                <ul class="form-errors">
+                  {% for error in form.subject.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          </div>
+
+          {# Row 3: Description (شرح درخواست) #}
+          <span class="ticket-form-section-title">۳. شرح درخواست</span>
+          <div class="form-group">
+            <label for="{{ form.message.id_for_label }}" class="form-label">
+              {{ form.message.label }}<span class="form-required">*</span>
+            </label>
+            {{ form.message }}
+            {% if form.message.errors %}
+              <ul class="form-errors">
+                {% for error in form.message.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="form-actions-end">
+            <button type="submit" class="btn btn--primary">ارسال تیکت و دریافت کد پیگیری</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

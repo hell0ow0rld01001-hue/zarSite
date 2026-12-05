@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 280" role="img" aria-label="روغن جوانه ذرت زر اویل">
+  <rect x="68" y="14" width="44" height="24" rx="5" fill="#1a2c44" />
+  <path d="M72 38h36l6 44 26 24v150a14 14 0 01-14 14H54a14 14 0 01-14-14V106l26-24 6-44z" fill="#e5b82e" stroke="#b98d14" stroke-width="4" />
+  <path d="M58 112v135" stroke="#fff4c4" stroke-width="7" stroke-linecap="round" opacity="0.6" />
+  <rect x="52" y="128" width="76" height="92" rx="8" fill="#1a2c44" />
+  <rect x="52" y="128" width="76" height="18" rx="4" fill="#d61f26" />
+  <text x="90" y="176" text-anchor="middle" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="16" font-weight="700">ZAR OIL</text>
+  <circle cx="90" cy="200" r="9" fill="#e5b82e" />
+</svg>

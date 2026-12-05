@@ -3,68 +3,86 @@ from .models import Event
 from .forms import ParticipantsForm
 from environs import Env
 import qrcode
-import io
-import base64
-env = Env()
-env.read_env()
+import qrcode.image.svg
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import ListView
+from django import forms
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from zarsite.utils import normalize_phone
+from .models import Event, EventParticipant
+from zarsite.views import _is_rate_limited
 
-class EventsView(TemplateView):
-    template_name = "events.html"
 
-class EventsDetailView(DetailView):
+def generate_qr_svg_base64(url: str) -> str:
+    factory = qrcode.image.svg.SvgPathImage
+    img = qrcode.make(url, image_factory=factory, box_size=10, border=2)
+    buffer = io.BytesIO()
+    img.save(buffer)
+    svg_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+    return f"data:image/svg+xml;base64,{svg_base64}"
+
+
+class EventListView(ListView):
     model = Event
-    template_name = "events_detail.html"
+    template_name = "event_list.html"
+    context_object_name = "events"
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
 
-        context["img"] = self.qrcodeMaker()
+class EventRegistrationForm(forms.ModelForm):
+    phone_number = forms.CharField(max_length=32, label="شماره تماس")
 
-        if "form" not in context:
-            context["form"] = ParticipantsForm()
+    class Meta:
+        model = EventParticipant
+        fields = ("full_name", "phone_number")
 
-        context["participants"] = self.object.participants.all()
+    def clean_phone_number(self):
+        return normalize_phone(self.cleaned_data["phone_number"])
 
-        return context
 
-    def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
+def event_detail_view(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    is_closed = not event.is_registration_open
 
-        form = ParticipantsForm(request.POST)
+    if request.method == "POST":
+        if is_closed:
+            messages.error(request, "مهلت ثبت‌نام در این رویداد به پایان رسیده است.")
+            return redirect("event_detail", pk=event.pk)
 
+        if _is_rate_limited(request, "event_register", limit=10, window_seconds=60):
+            messages.error(request, "تعداد تلاش‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.")
+            return redirect("event_detail", pk=event.pk)
+
+        form = EventRegistrationForm(request.POST)
         if form.is_valid():
             participant = form.save(commit=False)
-            participant.event = self.object
-            participant.save()
+            participant.event = event
+            try:
+                with transaction.atomic():
+                    participant.save()
+                messages.success(request, "اطلاعات شما با موفقیت در رویداد ثبت شد.")
+            except IntegrityError:
+                messages.info(request, "این شماره تماس پیش‌تر برای این رویداد ثبت شده است.")
+            return redirect("event_detail", pk=event.pk)
 
-            from django.shortcuts import redirect
-            return redirect(self.request.path)
+        messages.error(request, "لطفاً نام و شماره تماس معتبر وارد کنید.")
+    else:
+        form = EventRegistrationForm()
 
-        context = self.get_context_data(form=form)
+    canonical_url = request.build_absolute_uri(event.get_absolute_url())
+    qr_data_uri = generate_qr_svg_base64(canonical_url)
 
-        return self.render_to_response(context)
+    return render(
+        request,
+        "event_detail.html",
+        {
+            "event": event,
+            "form": form,
+            "is_closed": is_closed,
+            "qr_data_uri": qr_data_uri,
+            "current_url": canonical_url,
+            "participant_count": event.participants.count(),
+        },
+    )
 
-    def qrcodeMaker(self):
-        event = self.object
-
-        url = self.request.build_absolute_uri(
-            self.request.path
-        )
-
-        qr = qrcode.QRCode()
-        qr.add_data(url)
-        qr.make(fit=True)
-
-        img = qr.make_image()
-
-        buffer = io.BytesIO()
-        img.save(buffer, format="PNG")
-
-        return base64.b64encode(
-            buffer.getvalue()
-        ).decode("utf-8")
-
-class EventsCreateView(CreateView):
-    model=Event
-    template_name ="events_create.html"
-    fields = ["description","title"]

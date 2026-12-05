@@ -1,9 +1,55 @@
-<!-- templates/article_delete.html -->
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}حذف مطلب | اخبار و مقالات گروه زر{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/articles.css' %}">
+{% endblock extra_css %}
+
 {% block content %}
-<h1>Delete</h1>
-<form action="" method="post">{% csrf_token %}
-    <p>Are you sure you want to delete "{{ article.title }}"?</p>
-    <button class="btn btn-danger ms-2" type="submit">Confirm</button>
-</form>
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li><a href="{% url 'article_list' %}">اخبار و مقالات</a></li>
+          <li><a href="{{ article.get_absolute_url }}">{{ article.title|truncatechars:40 }}</a></li>
+          <li aria-current="page">تأیید حذف</li>
+        </ol>
+      </nav>
+      <span class="page-banner__eyebrow">عملیات غیرقابل بازگشت</span>
+      <h1>حذف خبر یا مقاله</h1>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container container--narrow">
+    <div class="editorial-card editorial-card--danger">
+      <div class="delete-preview">
+        <h2 class="delete-preview__title">{{ article.title }}</h2>
+        <p class="delete-preview__meta">
+          نویسنده: {{ article.author }} &middot;
+          <time datetime="{{ article.date|date:'c' }}" data-jalali>{{ article.date|date:"Y/m/d" }}</time>
+          &middot;
+          <span class="tabular-nums">{{ article.comment_set.count }} دیدگاه مرتبط نیز حذف خواهد شد</span>
+        </p>
+      </div>
+
+      <p class="text-muted">
+        آیا از حذف دائمی این مطلب مطمئن هستید؟ پس از تأیید، امکان بازیابی متن و دیدگاه‌های ثبت‌شده وجود نخواهد داشت.
+      </p>
+
+      <form action="" method="post">
+        {% csrf_token %}
+        <div class="editorial-card__actions">
+          <a href="{{ article.get_absolute_url }}" class="btn btn--ghost">انصراف و بازگشت</a>
+          <button type="submit" class="btn btn--danger">تأیید و حذف نهایی</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
 {% endblock content %}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="زر اویل">
+  <circle cx="60" cy="60" r="56" fill="#1a2c44" />
+  <path d="M60 22 C76 44, 78 58, 60 66 C42 58, 44 44, 60 22 Z" fill="#e5b82e" />
+  <text x="60" y="88" text-anchor="middle" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="16" font-weight="700">زر اویل</text>
+</svg>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | محصولات گروه صنعتی زر{% endblock title %}
+{% block meta_description %}{{ product.short_description }}{% endblock meta_description %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<header class="page-banner">
+  <div class="container page-banner__inner">
+    <div>
+      <nav aria-label="مسیر صفحه">
+        <ol class="breadcrumbs">
+          <li><a href="{% url 'index' %}">صفحه اصلی</a></li>
+          <li><a href="{% url 'product_list' %}">محصولات</a></li>
+          <li><a href="{{ product.subsidiary.get_absolute_url }}">{{ product.subsidiary.name }}</a></li>
+          <li aria-current="page">{{ product.name }}</li>
+        </ol>
+      </nav>
+      <div class="product-detail__meta">
+        <span class="badge badge--crimson">{{ product.category }}</span>
+        <span class="badge">{{ product.subsidiary.name }}</span>
+      </div>
+      <h1>{{ product.name }}</h1>
+    </div>
+    <a href="{% url 'product_list' %}" class="btn btn--ghost btn--sm">بازگشت به کاتالوگ</a>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="product-detail">
+      <div class="product-detail__stage">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <img src="{% static 'img/placeholders/'|add:product.placeholder_key|add:'.svg' %}" alt="{{ product.name }}">
+        {% endif %}
+      </div>
+
+      <div>
+        <p class="product-detail__lead">{{ product.short_description }}</p>
+
+        <div class="product-detail__body">
+          {% if product.description %}
+            {{ product.description|linebreaks }}
+          {% else %}
+            <p>
+              این محصول با بهره‌گیری از فناوری‌های روز و نظارت مستمر آزمایشگاه‌های کنترل کیفیت گروه صنعتی و پژوهشی زر تولید و عرضه می‌شود.
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="product-detail__actions">
+          <a href="{% url 'ticket_create' %}" class="btn btn--primary">درخواست خرید عمده / استعلام صادرات</a>
+          <a href="{% url 'product_list' %}?brand={{ product.subsidiary.slug }}" class="btn btn--outline">
+            سایر محصولات {{ product.subsidiary.name }}
+          </a>
+        </div>
+
+        <div class="product-producer-box">
+          <div>
+            <span class="product-producer-box__label">شرکت تولیدکننده</span>
+            <span class="product-producer-box__name">{{ product.subsidiary.name }}</span>
+          </div>
+          <a href="{{ product.subsidiary.get_absolute_url }}" class="btn btn--navy btn--sm">پروفایل شرکت ←</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="section section--white" aria-labelledby="related-products-heading">
+  <div class="container">
+    <div class="catalog-toolbar-meta">
+      <h2 id="related-products-heading">محصولات مرتبط از {{ product.subsidiary.name }}</h2>
+      <a href="{% url 'product_list' %}?brand={{ product.subsidiary.slug }}" class="btn btn--ghost btn--sm">مشاهده همه</a>
+    </div>
+
+    <div class="grid grid--4">
+      {% for item in related_products %}
+        <article class="product-card">
+          <a href="{{ item.get_absolute_url }}" class="product-card__stage">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+            {% else %}
+              <img src="{% static 'img/placeholders/'|add:item.placeholder_key|add:'.svg' %}" alt="{{ item.name }}" loading="lazy">
+            {% endif %}
+          </a>
+          <div class="product-card__body">
+            <span class="product-card__cat">{{ item.category }}</span>
+            <h3 class="product-card__title">
+              <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+            </h3>
+            <div class="product-card__footer">
+              <a href="{{ item.get_absolute_url }}">مشاهده مشخصات ←</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock content %}

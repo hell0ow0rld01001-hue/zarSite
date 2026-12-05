@@ -1,88 +1,25 @@
 from django import forms
-from .models import Ticket, TicketReply
+
+from .models import Ticket
+from zarsite.utils import normalize_phone
 
 
-class TicketCreateForm(forms.ModelForm):
+class TicketForm(forms.ModelForm):
+    phone_number = forms.CharField(
+        max_length=32,
+        label="شماره تماس",
+        widget=forms.TextInput(attrs={"placeholder": "مثلاً 09123456789", "dir": "ltr"}),
+    )
     class Meta:
         model = Ticket
-        fields = [
-            "title",
-            "description",
-            "priority",
-            "category",
-            "contact_name",
-            "contact_email",
-        ]
+        fields = ("full_name", "phone_number", "email", "department", "subject", "message")
         widgets = {
-            "title": forms.TextInput(attrs={"placeholder": "Short summary of the issue"}),
-            "description": forms.Textarea(
-                attrs={"rows": 5, "placeholder": "Describe your issue or request in detail..."}
-            ),
-            "category": forms.TextInput(attrs={"placeholder": "Optional (e.g., Technical, Billing)"}),
-            "contact_name": forms.TextInput(attrs={"placeholder": "Your name (optional for guests)"}),
-            "contact_email": forms.EmailInput(attrs={"placeholder": "you@example.com (optional)"}),
+            "full_name": forms.TextInput(attrs={"placeholder": "نام و نام خانوادگی"}),
+            "email": forms.EmailInput(attrs={"placeholder": "example@domain.com", "dir": "ltr"}),
+            "subject": forms.TextInput(attrs={"placeholder": "موضوع پیام یا درخواست شما"}),
+            "message": forms.Textarea(attrs={"rows": 5, "placeholder": "جزئیات درخواست یا پرسش خود را بنویسید..."}),
         }
 
-    def __init__(self, *args, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        if user is not None and user.is_authenticated:
-            self.fields.pop("contact_name", None)
-            self.fields.pop("contact_email", None)
+    def clean_phone_number(self):
+        return normalize_phone(self.cleaned_data["phone_number"])
 
-    def clean_title(self):
-        title = self.cleaned_data.get("title", "")
-        if not title.strip():
-            raise forms.ValidationError("Title cannot be empty or contain only whitespace.")
-        return title.strip()
-
-    def clean_description(self):
-        description = self.cleaned_data.get("description", "")
-        if not description.strip():
-            raise forms.ValidationError("Description cannot be empty or contain only whitespace.")
-        return description.strip()
-
-
-class TicketUpdateForm(forms.ModelForm):
-    class Meta:
-        model = Ticket
-        fields = ["title", "description", "status", "priority", "category"]
-        widgets = {
-            "description": forms.Textarea(attrs={"rows": 5}),
-        }
-
-    def clean_title(self):
-        title = self.cleaned_data.get("title", "")
-        if not title.strip():
-            raise forms.ValidationError("Title cannot be empty or contain only whitespace.")
-        return title.strip()
-
-    def clean_description(self):
-        description = self.cleaned_data.get("description", "")
-        if not description.strip():
-            raise forms.ValidationError("Description cannot be empty or contain only whitespace.")
-        return description.strip()
-
-
-class TicketReplyForm(forms.ModelForm):
-    class Meta:
-        model = TicketReply
-        fields = ["body", "author_name"]
-        widgets = {
-            "body": forms.Textarea(
-                attrs={"rows": 4, "placeholder": "Write your reply here..."}
-            ),
-            "author_name": forms.TextInput(
-                attrs={"placeholder": "Your name (optional for guests)"}
-            ),
-        }
-
-    def __init__(self, *args, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        if user is not None and user.is_authenticated:
-            self.fields.pop("author_name", None)
-
-    def clean_body(self):
-        body = self.cleaned_data.get("body", "")
-        if not body.strip():
-            raise forms.ValidationError("Reply text cannot be empty or contain only whitespace.")
-        return body.strip()

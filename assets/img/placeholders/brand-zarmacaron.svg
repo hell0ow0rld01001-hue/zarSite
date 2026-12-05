@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="زرماکارون">
+  <circle cx="60" cy="60" r="56" fill="#1a2c44" />
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#d61f26" stroke-width="4" />
+  <text x="60" y="57" text-anchor="middle" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="17" font-weight="700">زرماکارون</text>
+  <text x="60" y="78" text-anchor="middle" fill="#c9a47b" font-family="Tahoma, sans-serif" font-size="10">ZAR MACARON</text>
+</svg>

@@ -41,6 +41,8 @@ tasks =>
         -done-placeholder frontend implementation for testing (index and base.html)
         -done-some AI refinements for more speed and error handling
         -done-deleted main.py boilderplate xd
+        -done-upgraded entire backend
+        -done-added entire frontend
     
 
     -- front [zahra]

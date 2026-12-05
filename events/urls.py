@@ -1,9 +1,10 @@
 # articles/urls.py
 from django.urls import path
-from .views import *
+
+from .views import EventListView, event_detail_view
 
 urlpatterns = [
-    path("",EventsView.as_view(),name="events"),
-    path("new/",EventsCreateView.as_view(),name="event_create"),
-    path("<int:pk>/",EventsDetailView.as_view(),name="event_detail"),
+    path("", EventListView.as_view(), name="event_list"),
+    path("<int:pk>/", event_detail_view, name="event_detail"),
 ]
+

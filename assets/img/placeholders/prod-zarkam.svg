@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="محصولات زرکام">
+  <rect width="220" height="220" fill="#f4efe8" />
+  <rect x="44" y="48" width="132" height="124" rx="14" fill="#d61f26" />
+  <rect x="56" y="64" width="108" height="44" rx="6" fill="#faf9f7" />
+  <text x="110" y="92" text-anchor="middle" fill="#1a2c44" font-family="Tahoma, sans-serif" font-size="18" font-weight="700">زرکام</text>
+  <circle cx="88" cy="138" r="18" fill="#c9a47b" stroke="#6c4524" stroke-width="4" />
+  <circle cx="132" cy="138" r="18" fill="#6c4524" stroke="#c9a47b" stroke-width="4" />
+</svg>

@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Zar Industrial Group — Design Tokens
+   Palette derived from visual reference: Crimson anchor, Architectural Navy,
+   Warm Porcelain canvas, and Wheat/Grain neutral accents.
+   ========================================================================== */
+
+:root {
+  /* Brand Colors */
+  --color-crimson: #d61f26;
+  --color-crimson-dark: #b3161c;
+  --color-crimson-soft: #fdf0f0;
+
+  --color-navy: #253b59;
+  --color-navy-dark: #1a2c44;
+  --color-navy-soft: #eef2f7;
+
+  /* Warm Culinary Neutrals */
+  --color-canvas: #faf9f7;
+  --color-surface: #ffffff;
+  --color-surface-warm: #f4efe8;
+  --color-wheat: #c9a47b;
+  --color-wheat-soft: #ece3d5;
+
+  /* Ink & Borders */
+  --color-ink: #1e242b;
+  --color-ink-muted: #596370;
+  --color-ink-subtle: #7c8794;
+  --color-border: #e4e0d8;
+  --color-border-strong: #cfc9be;
+
+  /* Semantic Status */
+  --color-success: #1f7a4c;
+  --color-success-bg: #edf8f2;
+  --color-error: #c4252b;
+  --color-error-bg: #fdf1f1;
+  --color-info: #255785;
+  --color-info-bg: #eef5fc;
+  --color-warning: #9a6510;
+  --color-warning-bg: #fdf6e7;
+
+  /* Typography */
+  --font-sans: "Vazirmatn", "IRANSansX", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+  --text-3xl: 2.25rem;     /* 36px */
+
+  --leading-tight: 1.35;
+  --leading-normal: 1.75;
+  --leading-relaxed: 1.9;
+
+  /* Layout & Spacing */
+  --container-max: 1240px;
+  --container-narrow: 820px;
+  --header-height: 76px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+  --space-12: 5.5rem;
+
+  /* Radii (restrained, architectural) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation (used only for floating overlays) */
+  --shadow-sm: 0 2px 8px rgba(26, 44, 68, 0.06);
+  --shadow-md: 0 10px 28px rgba(26, 44, 68, 0.12);
+  --shadow-lg: 0 18px 44px rgba(26, 44, 68, 0.18);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms var(--ease-standard);
+  --transition-base: 240ms var(--ease-standard);
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-dropdown: 60;
+  --z-header: 80;
+  --z-drawer: 100;
+  --z-chat: 120;
+  --z-messages: 140;
+}

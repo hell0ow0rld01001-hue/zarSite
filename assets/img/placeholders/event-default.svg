@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="رویداد گروه صنعتی زر">
+  <rect width="640" height="360" fill="#253b59" />
+  <rect y="330" width="640" height="30" fill="#d61f26" />
+  <rect x="440" y="56" width="136" height="136" rx="12" fill="#1a2c44" stroke="#c9a47b" stroke-width="3" />
+  <rect x="440" y="56" width="136" height="34" rx="8" fill="#d61f26" />
+  <text x="508" y="148" text-anchor="middle" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="38" font-weight="700">زر</text>
+  <rect x="64" y="114" width="110" height="7" rx="3.5" fill="#c9a47b" />
+  <text x="64" y="170" fill="#faf9f7" font-family="Tahoma, sans-serif" font-size="28" font-weight="700">همایش و رویدادهای گروه زر</text>
+  <text x="64" y="210" fill="#e8dccb" font-family="Tahoma, sans-serif" font-size="16">ثبت‌نام آنلاین و دریافت کارت دسترسی</text>
+</svg>
